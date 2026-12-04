@@ -49,7 +49,8 @@ estado se refiere al backend.
 | RNF-07 Repositorio único con ramas y Pull Requests | GitHub | Hecho | |
 | RNF-08 Consistencia del stock ante concurrencia | Operación atómica condicionada, sin transacciones | Hecho | Verificado el 27/10/2026: con stock 1 y dos tickets, se factura exactamente uno y el stock final es 0. |
 | RNF-09 Precio de costo visible solo para Administración | `precioCosto` está excluido por defecto de las consultas y solo se incluye para un Administración activo | Parcial | La identificación por `usuarioId` no está autenticada: la restricción real depende del login (RF-01). |
- 
+| RNF-10 Rendimiento de listado de pedidos y catálogo | Medición de tiempos de respuesta del backend | Pendiente | Valores propuestos, a confirmar. Falta la prueba con 5 usuarios simultáneos. |
+
 ## 3. Verificación cruzada
  
 - Todos los RF tienen al menos un caso de uso, y todos los casos de uso (CU-01 a CU-21) están cubiertos por al menos un RF.

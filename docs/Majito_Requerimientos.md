@@ -13,7 +13,7 @@ A partir de la revisión del tutor de la cátedra se incorporaron 4 ajustes: se 
 | RF-10 a RF-12 | RF-11 a RF-13 |
 | — | RF-14 (nuevo: auditoría de movimientos de stock) |
 
-Revisión posterior: se precisaron RF-07 y RF-08 (alcance de anulación y rechazo, reemplazos múltiples) y RF-14 (nuevo tipo de movimiento `reintegro_anulacion`), sin cambios en la numeración. Además, en RF-07 se aclaró que la anulación de un ticket facturado no anula la factura, cuya nota de crédito se emite por separado en Tango. Se agregó además RF-15 (descuento de stock al facturar) al final de la lista, sin renumerar. Se amplió RF-18 (precio de costo) y se agregaron RF-19 y RNF-09 (paneles de inventario y catálogo con costo, visibles solo para administración), sin renumerar.
+Revisión posterior: se precisaron RF-07 y RF-08 (alcance de anulación y rechazo, reemplazos múltiples) y RF-14 (nuevo tipo de movimiento `reintegro_anulacion`), sin cambios en la numeración. Además, en RF-07 se aclaró que la anulación de un ticket facturado no anula la factura, cuya nota de crédito se emite por separado en Tango. Se agregó además RF-15 (descuento de stock al facturar) al final de la lista, sin renumerar. Se amplió RF-18 (precio de costo) y se agregaron RF-19 y RNF-09 (paneles de inventario y catálogo con costo, visibles solo para administración), sin renumerar. Se agregó RNF-10 (rendimiento del listado de pedidos y del catálogo), sin renumerar.
 
 30/10/2026: Se agregaron RF-16 (edición de tickets), RF-17 (comentarios de avance) y RF-18 (precios de catálogo) para cubrir los casos de uso CU-03, CU-10 y CU-18, sin renumerar.
  
@@ -67,3 +67,5 @@ Revisión posterior: se precisaron RF-07 y RF-08 (alcance de anulación y rechaz
 - **RNF-07:** Todo el desarrollo debe versionarse en un repositorio único de GitHub, con ramas por funcionalidad y Pull Requests como mecanismo de integración a la rama principal.
 ### Integridad de datos
 - **RNF-08:** El sistema debe garantizar la consistencia del stock ante operaciones concurrentes (por ejemplo, dos tickets afectando el mismo producto al mismo tiempo). El stock de un producto nunca puede quedar negativo y, si dos tickets compiten por la última unidad disponible, solo uno puede facturarse. Criterio de aceptación: con stock = 1 y dos tickets en "listo_para_facturar" que requieren esa unidad, al facturarlos en simultáneo exactamente uno pasa a "facturado", el otro es rechazado por stock insuficiente y el stock final es 0 (verificado en la prueba del 27/10/2026). La solución técnica (descuento mediante una operación atómica condicionada a que el stock alcance, con reversión de los descuentos ya aplicados si la facturación falla) se detalla en el diseño técnico del sistema.
+### Rendimiento
+- **RNF-10:** Con 5 usuarios simultáneos y el backend ya activo, el listado de pedidos y el catálogo deben responder en menos de 2 segundos en el 95 % de las solicitudes.
