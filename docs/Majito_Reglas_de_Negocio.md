@@ -9,10 +9,10 @@ El pedido avanza en general en este orden, con historial de cambios (quién, cu�
 |---|---|---|
 | Creado | Vendedor / Administración | Pedido cargado con cliente, producto y cantidad. |
 | En Revisión | Administración | Se consulta el stock disponible (informativo, sin reserva), el precio y las cantidades. Si el stock no alcanza se rechaza. |
-| En preparación | Depósito | Depósito arma físicamente el pedido. |
-| Listo para facturar | Depósito | Pedido armado y listo para facturación. |
+| En preparación | Depósito / Administración | Depósito arma físicamente el pedido. |
+| Listo para facturar | Depósito (exclusivo) | Pedido armado y listo para facturación. Solo Depósito puede confirmarlo. |
 | Facturado | Administración | La factura y el remito ya se emitieron legalmente (en Tango). Majito registra el estado, pero no emite ni anula esos comprobantes. |
-| Entregado | Depósito | Pedido entregado al cliente. |
+| Entregado | Depósito / Administración | Pedido entregado al cliente. |
 | Cerrado | Administración | Ciclo del pedido finalizado. |
 | Anulado | Administración | Excepción — ver sección 3. |
 | Rechazado | Administración / Depósito | Excepción por falta de stock o diferencia detectada. Puede tener uno o más tickets de reemplazo vinculados (desglose del pedido original). |
@@ -46,7 +46,7 @@ El pedido avanza en general en este orden, con historial de cambios (quién, cu�
 - Puede rechazar el pedido si detecta una diferencia física respecto a lo cargado (ver sección 3).
 
 ### 2.3 Administración
-- Opera el día a día como cualquier otro rol: puede crear pedidos, moverlos entre estados y agregar comentarios, según el detalle de la matriz de permisos (sección 5).
+- Opera el día a día como cualquier otro rol: puede crear pedidos, moverlos entre estados y agregar comentarios, según el detalle de la matriz de permisos (sección 5). La única transición que no puede hacer es de En preparación a Listo para facturar, que es exclusiva de Depósito.
 - Puede editar pedidos hasta Listo para facturar inclusive.
 - Es quien genera la factura y el remito, lo cual dispara el paso a "Facturado".
 - No puede facturar un pedido que no llegó al estado "Listo para facturar".
@@ -97,7 +97,7 @@ El sistema debe distinguir automáticamente cuál de las acciones ofrecer, segú
 | Editar cliente, producto o cantidad | ✔ solo en Creado | — | ✔ hasta Listo para facturar |
 | Pasar Creado → En Revisión | — | — | ✔ |
 | Pasar En Revisión → En preparación | — | ✔ | ✔ |
-| Pasar En preparación → Listo para facturar | — | ✔ | ✔ |
+| Pasar En preparación → Listo para facturar | — | ✔ | — (exclusivo de Depósito) |
 | Pasar Listo para facturar → Facturado | — | — | ✔ |
 | Pasar Facturado → Entregado | — | ✔ | ✔ |
 | Pasar Entregado → Cerrado | — | — | ✔ |
@@ -106,13 +106,15 @@ El sistema debe distinguir automáticamente cuál de las acciones ofrecer, segú
 | Crear ticket de reemplazo de un pedido Rechazado | ✔ | — | ✔ |
 | Anular pedido (hasta Facturado inclusive, o Rechazado sin reemplazos, con motivo) | — | — | ✔ |
 | Consultar catálogo y stock | ✔ | ✔ | ✔ |
+| Ver precio de venta | ✔ | — | ✔ |
+| Ver precio de costo (paneles de inventario y catálogo) | — | — | ✔ |
 | Ver movimientos de stock | — | — | ✔ |
 | Ajuste manual de stock | — | — | ✔ |
-| Alta e inactivación de usuarios | — | — | ✔ |
+| Alta, inactivación y reactivación de usuarios | — | — | ✔ |
 | Cargar o editar precios | — | — | ✔ |
 
 Notas:
-- Administración puede realizar cualquier acción de los otros roles, ya que opera el día a día como cualquier rol. La anulación es exclusiva de este rol.
+- Administración puede realizar las acciones de los otros roles, ya que opera el día a día como cualquier rol, con una excepción: el paso de En preparación a Listo para facturar es exclusivo de Depósito, porque confirma que el pedido está físicamente armado. La anulación es exclusiva de Administración.
 - Depósito nunca modifica cliente, producto ni cantidad.
 - Un pedido ya facturado todavía puede anularse (hasta ese estado inclusive), con las condiciones de la sección 3.2. Una vez entregado o cerrado, ya no se anula ni se rechaza: a partir de ahí, cualquier problema se maneja vía Manejo de Devoluciones (extensión a futuro).
 - Un pedido Rechazado puede dar origen a uno o más tickets de reemplazo (por ejemplo, si se desglosa el pedido). Si no se acuerda ningún reemplazo con el cliente, el pedido Rechazado puede anularse; si ya tiene reemplazos, no.
@@ -124,6 +126,7 @@ Notas:
 - El stock se descuenta automáticamente al pasar un pedido a Facturado.
 - Los estados anteriores a Facturado no modifican el stock ni reservan unidades. El stock que se consulta durante la revisión es informativo. Si al facturar no alcanza el stock de algún ítem, el sistema no factura ninguno y Administración resuelve el pedido (por ejemplo, rechazándolo por falta de stock y creando tickets de reemplazo por lo que sí se puede cumplir).
 - Al anular un pedido Facturado, el stock se reintegra automáticamente en Majito y queda registrado como movimiento de tipo `reintegro_anulacion`. Majito no anula la factura ni emite la nota de crédito: eso lo hace Administración por separado en Tango (ver sección 3.2).
+- El precio de venta lo ven Vendedor y Administración; Depósito no ve precios. El precio de costo es opcional y solo lo ve Administración, en los paneles de inventario y catálogo.
 - Anular o rechazar un pedido que todavía no fue facturado no modifica el stock.
 - El pedido no guarda precios por ítem: el precio de referencia es siempre el de catálogo, y solo Administración puede modificarlo.
 - Los descuentos y las modificaciones de precio por operación se aplican en el módulo de facturación, que está fuera del alcance de Majito.

@@ -25,7 +25,7 @@ stateDiagram-v2
     en_preparacion --> listo_para_facturar: Depósito
     listo_para_facturar --> facturado: Administración
     facturado --> entregado: Depósito o Administración
-    entregado --> cerrado
+    entregado --> cerrado: Administración
     cerrado --> [*]
  
     creado --> rechazado
@@ -49,17 +49,17 @@ de cada ticket. El Esquema de base de datos contiene la versión resumida.
  
 ```mermaid
 erDiagram
-    usuarios ||--o{ tickets : "creadoPor"
-    usuarios ||--o{ historial : "usuario"
+    users ||--o{ tickets : "creadoPor"
+    users ||--o{ historial : "usuario"
     tickets ||--|{ items : "embebe"
     tickets ||--|{ historial : "embebe"
     productos ||--o{ items : "productoId"
     tickets |o--o{ tickets : "ticketOrigenId"
     productos ||--o{ movimientos_stock : "productoId"
-    usuarios ||--o{ movimientos_stock : "usuarioId"
+    users ||--o{ movimientos_stock : "usuarioId"
     tickets |o--o{ movimientos_stock : "ticketId"
  
-    usuarios {
+    users {
         string nombre
         string email
         string passwordHash
@@ -129,7 +129,8 @@ flowchart TD
     end
  
     subgraph DEP["Depósito"]
-        F --> G["Preparar el pedido"]
+        F --> G0["Estado: En preparación"]
+        G0 --> G["Preparar el pedido"]
         G --> H{"¿Hay diferencia física?"}
         H -- "Sí" --> R
         H -- "No" --> I["Estado: Listo para facturar"]
@@ -196,39 +197,50 @@ sequenceDiagram
  
 Módulos del backend y capas del frontend. Los módulos del backend dependen entre sí de la
 forma que indican las flechas.
- 
 ```mermaid
 flowchart LR
     subgraph FE["Frontend (React + TypeScript)"]
         PAG["pages"]
+        CMP["components: formularios y acciones"]
         LAY["layouts y navegación por rol"]
         RUT["routes"]
         CTX["context: usuario actual"]
+        HK["hooks: sesión y actualización periódica"]
+        UTL["utils: permisos y reglas por rol"]
         SRV["services"]
         TIP["types"]
-        PAG --> SRV
-        LAY --> CTX
         RUT --> PAG
+        PAG --> CMP
+        PAG --> SRV
+        CMP --> SRV
+        PAG --> HK
+        CMP --> UTL
+        LAY --> CTX
+        HK --> CTX
         SRV --> TIP
     end
- 
+
     subgraph BE["Backend (NestJS)"]
+        AUT["Módulo auth"]
         TIC["Módulo tickets"]
         MOV["Módulo movimientos-stock"]
         PRO["Módulo productos"]
-        USU["Módulo usuarios"]
+        USU["Módulo users"]
+        AUT --> USU
         TIC --> MOV
         TIC --> PRO
         TIC --> USU
         MOV --> PRO
         MOV --> USU
+        PRO --> USU
     end
- 
+
     DB[("MongoDB Atlas")]
- 
+
+    SRV -- "HTTP / JSON" --> AUT
     SRV -- "HTTP / JSON" --> TIC
     SRV -- "HTTP / JSON" --> PRO
-    SRV -- "HTTP / JSON" --> MOV
+    SRV -- "HTTP / JSON" --> USU
     TIC --> DB
     MOV --> DB
     PRO --> DB
@@ -270,7 +282,7 @@ flowchart LR
  
 ## 7. Despliegue
  
-Despliegue previsto en servicios en la nube (RNF-05). Hoy el sistema se ejecuta en forma local.
+Despliegue en servicios en la nube (RNF-05): el frontend en https://majito-theta.vercel.app y el backend en https://majito.onrender.com. Cada merge a `main` se despliega automáticamente en las dos plataformas. El backend usa el plan gratuito de Render, que suspende el servicio tras unos 15 minutos sin uso.
  
 ```mermaid
 flowchart LR
@@ -285,7 +297,7 @@ flowchart LR
     end
  
     subgraph ATL["MongoDB Atlas"]
-        DB[("Base de datos: usuarios, productos, tickets, movimientos_stock")]
+        DB[("Base de datos: users, productos, tickets, movimientos_stock")]
     end
  
     GH["GitHub: repositorio"]

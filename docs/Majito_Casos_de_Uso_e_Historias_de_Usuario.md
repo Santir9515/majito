@@ -126,6 +126,7 @@ Este documento se basa en las *Reglas de Negocio* vigentes (estados, roles, matr
 ### CU-14 – Consultar catálogo y stock
 - **Actor:** todos los roles.
 - **Flujo principal:** el actor busca o lista productos y ve su información y stock disponible.
+- **Regla:** Vendedor y Administración ven el precio de venta; Depósito no ve precios.
 - **Regla:** el precio de costo no se muestra en esta consulta; solo Administración lo ve, en los paneles de CU-21.
 
 ### CU-15 – Ver movimientos de stock
@@ -139,8 +140,9 @@ Este documento se basa en las *Reglas de Negocio* vigentes (estados, roles, matr
 
 ### CU-17 – Gestionar usuarios
 - **Actor:** Administración.
-- **Flujo principal:** Administración da de alta un usuario con su rol (Vendedor, Depósito o Administración) o lo inactiva.
-- **Regla:** un usuario inactivo no puede iniciar sesión.
+- **Flujo principal:** Administración da de alta un usuario con nombre, email, contraseña y rol (Vendedor, Depósito o Administración), o lo inactiva o reactiva.
+- **Alternativo:** el email ya está registrado → el sistema no crea el usuario e informa el motivo.
+- **Regla:** un usuario inactivo no puede iniciar sesión ni operar. Administración no puede inactivar su propio usuario.
 
 ### CU-18 – Gestionar precios de catálogo
 - **Actor:** Administración.
@@ -160,7 +162,7 @@ Este documento se basa en las *Reglas de Negocio* vigentes (estados, roles, matr
 ### CU-21 – Consultar paneles de inventario y catálogo
 - **Actor:** Administración.
 - **Flujo principal:** Administración abre el panel de inventario (stock y precio de costo) o el de catálogo (precio de venta junto al precio de costo) → el sistema muestra los productos con esos datos.
-- **Alternativo:** un producto sin precio cargado → el panel muestra "sin dato" en ese campo.
+- **Alternativo:** un producto sin precio cargado → el panel indica que no hay dato en ese campo.
 - **Regla:** el precio de costo es visible solo para Administración. Vendedor y Depósito consultan el catálogo y el stock con CU-14, sin ese dato. Los paneles son informativos: los descuentos se aplican en Tango al facturar.
 
 ## 4. Historias de usuario

@@ -18,11 +18,11 @@ Desarrollar un sistema interno de gestión de pedidos basado en tickets, que dig
 
 Sistema de uso interno (vendedores, administración y depósito), sin portal para el cliente final en esta primera instancia:
 
-- Carga de pedidos por administración (originados por vendedor viajante o consulta directa del cliente).
+- Carga de pedidos por vendedores y administración (originados por vendedor viajante o consulta directa del cliente).
 - Gestión de tickets con historial de cambios. Flujo principal de estados: creado → en revisión → en preparación → listo para facturar → facturado → entregado → cerrado. Además, un ticket puede terminar en **rechazado** (el pedido no se puede cumplir) o en **anulado** (hasta facturado inclusive, o un rechazado sin reemplazos; solo por Administración).
 - Consulta de stock, precios y cantidades al acordar el pedido.
-- Panel de depósito para actualizar el estado de los pedidos en preparación.
-- Gestión de usuarios por tres roles: **Vendedor**, **Administración** y **Depósito**. Administración puede hacer todo lo de los otros roles y es la única que anula tickets y gestiona stock, usuarios y precios de catálogo.
+- Acciones de depósito sobre cada pedido para registrar su preparación y su entrega.
+- Gestión de usuarios por tres roles: **Vendedor**, **Administración** y **Depósito**. Administración puede hacer lo de los otros roles, salvo confirmar que un pedido está listo para facturar, que es exclusivo de Depósito. Es la única que anula tickets y gestiona stock, usuarios y precios de catálogo.
 - Migración del control de stock desde Tango Gestión hacia la base de datos propia, pasando a ser esta última la fuente de verdad a partir de la migración. Desde entonces, el módulo de stock de Tango deja de utilizarse.
 
 ## 4. Modalidad de implementación
@@ -67,27 +67,29 @@ Toda la documentación del proyecto está en la carpeta `docs/`.
 | Documento | Contenido |
 |---|---|
 | [Requerimientos](docs/Majito_Requerimientos.md) | Requerimientos funcionales (RF) y no funcionales (RNF) |
-| [Casos de uso e historias de usuario](docs/Majito_Casos_de_Uso_e_Historias_de_Usuario.md) | CU-01 a CU-20, con actores y flujos |
+| [Casos de uso e historias de usuario](docs/Majito_Casos_de_Uso_e_Historias_de_Usuario.md) | CU-01 a CU-21, con actores y flujos |
 | [Reglas de negocio](docs/Majito_Reglas_de_Negocio.md) | Estados del ticket, permisos por rol y política de stock |
 | [Esquema de base de datos](docs/Majito_Esquema_Base_de_Datos_V2.md) | Colecciones, campos y relaciones |
 | [Diagramas](docs/Majito_Diagramas.md) | Estados, DER, actividades, secuencia, componentes, arquitectura, despliegue y casos de uso |
 | [Matriz de trazabilidad](docs/Majito_Matriz_de_Trazabilidad.md) | Requerimiento, caso de uso, backend y estado de implementación |
 | [API del backend](docs/Majito_API.md) | Rutas, datos de entrada y convenciones (versión provisional) |
-| [Listado de módulos](docs/Majito_Listado_de_Modulos_2da_entrega.md) | Módulos del sistema de la 2.ª entrega |
+| [Listado de módulos](docs/Majito_Listado_de_Modulos_2da_entrega.md) | Módulos del sistema y su alcance |
 
 ## Estado de implementación
 
 El detalle requerimiento por requerimiento está en la [Matriz de Trazabilidad](docs/Majito_Matriz_de_Trazabilidad.md). Resumen:
 
 - **Backend (NestJS + MongoDB): implementado.** Tickets con su ciclo de estados, productos con stock y precio de costo, movimientos de stock (append-only), usuarios con roles e inicio de sesión.
-- **Frontend (React + TypeScript): implementado en lo principal.** Login contra la API, listado de pedidos con filtro por estado, alta de pedidos (Vendedor), detalle con historial, cambios de estado según el rol (avanzar, rechazar, anular), pedidos de reemplazo desde un rechazado (Vendedor y Administración), Catálogo e Inventario con precio de costo para Administración , y panel de Usuarios (alta y activación) para Administración
-- **Pendiente:** la edición de tickets (RF-16) y los comentarios (RF-17) no están implementados. Los ajustes y movimientos de stock están disponibles solo en la API, no en el frontend.
+- **Frontend (React + TypeScript): implementado en lo principal.** Login contra la API; listado de pedidos con filtro por estado, del más nuevo al más viejo y con actualización automática; alta de pedidos (Vendedor y Administración); detalle con historial; cambios de estado según el rol (avanzar, rechazar, anular); pedidos de reemplazo desde un rechazado; Catálogo e Inventario con precio de costo para Administración; panel de Usuarios (alta, inactivación y reactivación). Adaptado a celular.
+- **Pendiente:** la edición de tickets (RF-16) y los comentarios (RF-17) no están implementados. El alta de productos, la modificación de precios y los ajustes y movimientos de stock están disponibles solo por API. Vendedor y Depósito todavía no ven el stock en la interfaz, y el historial no muestra el nombre del usuario.
 
 ### Limitaciones conocidas
 
 - El inicio de sesión valida email y contraseña, pero **no emite token (JWT)**: el backend identifica al usuario por `usuarioId` y valida su rol en cada operación. La autenticación con tokens y guards queda como trabajo futuro.
 - Los endpoints de alta y edición de usuarios no están protegidos.
 - El precio de costo solo se devuelve a usuarios de Administración, pero esa protección depende del `usuarioId` enviado por el cliente hasta que se incorpore JWT.
+- Los tests unitarios del backend no se ejecutan por un problema de configuración entre TypeScript y Jest (error TS5011). El sistema se verificó con pruebas manuales y una guía de pruebas por rol.
+- El listado de pedidos no está paginado. Con 5 usuarios simultáneos responde en menos de 2 segundos (RNF-10, medido el 10/12/2026), pero el tiempo crece con la cantidad de pedidos.
 
 ## Despliegue
 
@@ -96,6 +98,8 @@ El detalle requerimiento por requerimiento está en la [Matriz de Trazabilidad](
 | Base de datos | MongoDB Atlas | — |
 | Backend (API) | Render (plan gratuito) | https://majito.onrender.com |
 | Frontend | Vercel | https://majito-theta.vercel.app |
+
+Cada merge a `main` se despliega automáticamente en Render y en Vercel.
 
 **Variables de entorno**
 
@@ -135,3 +139,4 @@ cd frontend
 npm install
 npm run dev
 ```
+La aplicación queda disponible en `http://localhost:5173`. En desarrollo, Vite redirige las llamadas a `/api` al backend local, que tiene que estar corriendo.
