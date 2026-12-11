@@ -1,20 +1,20 @@
 # Majito – Esquema de Base de Datos
-**Trabajo Final Integrador – 2.ª entrega**
+**Trabajo Final Integrador – Entrega Final**
 
 Base de datos documental (MongoDB). Este documento acompaña al listado de módulos y describe las colecciones que sostienen el sistema, sus campos y sus relaciones.
 
-Nota general: las colecciones `usuarios`, `productos` y `tickets` incluyen automáticamente los campos `createdAt` y `updatedAt` (timestamps de creación y última modificación), generados por Mongoose y no listados campo por campo en las tablas de abajo por ser un comportamiento estándar de todas las colecciones.
+Nota general: las colecciones `users`, `productos` y `tickets` incluyen automáticamente los campos `createdAt` y `updatedAt` (timestamps de creación y última modificación), generados por Mongoose y no listados campo por campo en las tablas de abajo por ser un comportamiento estándar de todas las colecciones.
 
 ## 1. Resumen de colecciones
 
 | Colección | Propósito |
 |---|---|
-| `usuarios` | Personas que operan el sistema, con su rol asignado |
+| `users` | Personas que operan el sistema, con su rol asignado |
 | `productos` | Catálogo de productos con su stock, migrado desde Tango Gestión |
 | `tickets` | Pedidos del circuito completo, con su estado, historial y vínculos |
 | `movimientos_stock` | Auditoría de cada cambio de stock: qué se movió, cuánto, por qué y quién |
 
-## 2. Colección `usuarios`
+## 2. Colección `users`
 
 | Campo | Tipo | Descripción |
 |---|---|---|
@@ -32,7 +32,7 @@ Nota general: las colecciones `usuarios`, `productos` y `tickets` incluyen autom
 | `nombre` | String | Nombre del producto |
 | `categoria` | String (opcional) | Agrupación del producto |
 | `precio` | Number (mínimo 0) | Precio de venta (de catálogo) del producto. Es fijo y único por producto (no varía por ticket); solo Administración puede definirlo o modificarlo |
-| `precioCosto` | Number (mínimo 0), opcional | Precio de costo del producto. Solo Administración puede verlo, definirlo o modificarlo: el backend no lo incluye en las respuestas para otros roles. |
+| `precioCosto` | Number (mínimo 0), opcional | Precio de costo del producto. Está excluido por defecto de las consultas (`select: false`) y el backend solo lo incluye cuando lo pide un usuario de Administración activo. Solo ese rol puede definirlo o modificarlo. |
 | `stockActual` | Number (mínimo 0) | Cantidad disponible; Majito es la fuente de verdad a partir de la migración inicial. El esquema valida explícitamente que no pueda quedar en negativo |
 | `activo` | Boolean | Permite dar de baja un producto sin borrarlo |
 
@@ -44,7 +44,7 @@ Nota general: las colecciones `usuarios`, `productos` y `tickets` incluyen autom
 | `items` | Array de sub-documentos | Ver detalle en 4.1 |
 | `estado` | Enum | Ver flujo de estados en la sección 6 |
 | `notas` | String (opcional) | Notas libres (ej. "pago por adelantado") |
-| `creadoPor` | ObjectId → `usuarios` | Quién generó el ticket |
+| `creadoPor` | ObjectId → `users` | Quién generó el ticket |
 | `historial` | Array de sub-documentos | Ver detalle en 4.2 |
 | `motivoAnulacion` | String (opcional) | Obligatorio en la práctica cuando `estado = anulado` |
 | `motivoRechazo` | String (opcional) | Obligatorio en la práctica cuando `estado = rechazado` |
@@ -63,7 +63,7 @@ Nota general: las colecciones `usuarios`, `productos` y `tickets` incluyen autom
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `estado` | Enum | Estado al que cambió el ticket en ese momento |
-| `usuario` | ObjectId → `usuarios` | Quién hizo el cambio |
+| `usuario` | ObjectId → `users` | Quién hizo el cambio |
 | `fecha` | Date | Cuándo se hizo (automático) |
 | `motivo` | String (opcional) | Se completa en anulación y rechazo |
 
@@ -78,7 +78,7 @@ Registra cada cambio en el stock de un producto, para poder auditar quién lo mo
 | `productoId` | ObjectId → `productos` | Producto afectado |
 | `cantidad` | Number (con signo, distinto de 0) | Positiva suma stock, negativa resta |
 | `tipo` | Enum | `migracion_inicial` \| `ajuste_manual` \| `descuento_facturacion` \| `reintegro_anulacion` |
-| `usuarioId` | ObjectId → `usuarios` | Quién generó el movimiento |
+| `usuarioId` | ObjectId → `users` | Quién generó el movimiento |
 | `fecha` | Date | Cuándo ocurrió (automático) |
 | `ticketId` | ObjectId → `tickets` (opcional) | Solo en `descuento_facturacion` y `reintegro_anulacion`: vincula el movimiento al ticket que lo originó |
 | `motivo` | String (opcional) | Obligatorio en `ajuste_manual` |
@@ -119,15 +119,15 @@ Dos estados de excepción:
 
 ```mermaid
 erDiagram
-    usuarios ||--o{ tickets : "creadoPor"
-    usuarios ||--o{ tickets : "historial.usuario"
+    users ||--o{ tickets : "creadoPor"
+    users ||--o{ tickets : "historial.usuario"
     productos ||--o{ tickets : "items.productoId"
     tickets |o--o{ tickets : "ticketOrigenId / ticketsReemplazoIds"
     productos ||--o{ movimientos_stock : "productoId"
-    usuarios ||--o{ movimientos_stock : "usuarioId"
+    users ||--o{ movimientos_stock : "usuarioId"
     tickets |o--o{ movimientos_stock : "ticketId"
 
-    usuarios {
+    users {
         string nombre
         string email
         string passwordHash

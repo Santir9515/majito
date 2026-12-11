@@ -8,7 +8,7 @@
  
 Majito es el sistema interno de gestión de pedidos por tickets para Cerámica Maja SRL, que digitaliza el circuito actual (recepción del pedido → revisión de stock y precio → preparación en depósito → facturación), dando trazabilidad a cada pedido.
  
-Este listado de módulos, junto con el esquema de base de datos, corresponde a la 2.ª entrega del proyecto y actualiza la propuesta original (agosto 2026) con los cambios acordados con el tutor desde entonces, incluyendo las mejoras sugeridas en la revisión de esta entrega (ver sección 3).
+Este listado de módulos, junto con el esquema de base de datos, actualiza la propuesta original (agosto 2026) con los cambios acordados con el tutor y describe el alcance implementado en la entrega final. El estado detallado de cada requerimiento está en la matriz de trazabilidad.
  
 ## 2. Evolución respecto a la propuesta original
  
@@ -22,30 +22,36 @@ Este listado de módulos, junto con el esquema de base de datos, corresponde a l
 ## 3. Listado de módulos
  
 ### 3.1 Módulo de Autenticación y Usuarios
- 
-- Login y gestión de sesión
-- 3 roles: Vendedor, Administración, Depósito
-- Permisos y acciones habilitadas según rol
+
+- Inicio de sesión con email y contraseña; los usuarios inactivos no pueden ingresar
+- 3 roles: Vendedor, Administración, Depósito, con secciones y acciones habilitadas según el rol
+- Panel de Usuarios (solo Administración): alta de usuarios con su rol, inactivación y reactivación
+- Fuera de alcance de esta entrega: autenticación con token (JWT)
+
 ### 3.2 Módulo de Catálogo de Productos
 
-- Consulta y búsqueda de productos (por nombre, código y categoría)
-- Detalle de producto: código, nombre, categoría, precio de catálogo y stock actual
-- Modificación del precio de catálogo: disponible solo para Administración
-- Alta de producto: expuesta a nivel de backend (usada por el script de migración inicial desde Tango y para pruebas); no forma parte de la interfaz de usuario en esta entrega, que se limita a consulta
-- Alcance de esta entrega: la baja de productos y la modificación de otros datos (distintos del precio) quedan fuera de alcance (posible extensión futura, dependiendo de si la carga de catálogo sigue centralizada en Tango o pasa a gestionarse desde Majito)
+- Consulta del catálogo: código, nombre, categoría, precio de venta y estado
+- Visibilidad de precios por rol: Vendedor y Administración ven el precio de venta; Depósito no ve precios. El precio de costo lo ve solo Administración
+- Alta de productos y modificación de precios de venta y de costo: solo Administración, disponibles por API (usadas para la carga inicial y para pruebas); no forman parte de la interfaz en esta entrega
+- Fuera de alcance de esta entrega: búsqueda y filtros en el catálogo, y la baja de productos
+
 ### 3.3 Módulo de Inventario
- 
-- Consulta de stock disponible por producto
-- Ajuste inicial: carga del stock migrado desde Tango al arrancar el sistema
-- Visualización de movimientos de stock (entradas y salidas, generadas principalmente por el ciclo de vida de los pedidos)
-- Es la fuente de verdad de stock consultada por el Módulo de Gestión de Pedidos; no incluye en esta entrega reposición automática ni alertas de stock mínimo
+
+- Panel de Inventario (solo Administración): stock actual y precio de costo de cada producto
+- Carga inicial del stock migrado desde Tango y ajustes manuales, con motivo, disponibles por API
+- Registro de cada movimiento de stock (carga inicial, ajuste manual, descuento por facturación y reintegro por anulación), consultable por producto mediante la API
+- Es la fuente de verdad de stock para el Módulo de Gestión de Pedidos; no incluye en esta entrega reposición automática, alertas de stock mínimo ni una pantalla de movimientos
+
 ### 3.4 Módulo de Gestión de Pedidos (núcleo del sistema)
- 
-- Alta de pedido, con canal de ingreso (vendedor viajante o consulta directa del cliente)
-- Consulta de stock contra el Módulo de Inventario al momento de crear/revisar el pedido
-- Transición por los 9 estados del pedido, incluyendo rechazo (por falta de stock o diferencia detectada en depósito, con uno o más tickets de reemplazo vinculados al original) y anulación (disponible hasta facturado inclusive, con motivo obligatorio y reintegro automático de stock si ya estaba facturado; la factura y su nota de crédito se gestionan por separado en Tango, fuera de Majito).
-- Notas libres asociadas al pedido (ej. "pago por adelantado", "embalar en pallet")
+
+- Alta de pedido (Vendedor y Administración) con cliente, uno o más ítems y notas libres (ej. "pago por adelantado", "embalar en pallet")
+- Listado de pedidos con filtro por estado, ordenado del más nuevo al más viejo, que se actualiza solo
+- Detalle del pedido con sus ítems, su historial y las acciones disponibles según el rol y el estado
+- Transición por los 9 estados del pedido, incluyendo rechazo (por falta de stock o diferencia detectada en depósito, con uno o más tickets de reemplazo vinculados al original) y anulación (disponible hasta facturado inclusive, con motivo obligatorio y reintegro automático de stock si ya estaba facturado; la factura y su nota de crédito se gestionan por separado en Tango, fuera de Majito)
+- Descuento automático del stock al facturar: si algún ítem no alcanza, el pedido no se factura
 - El seguimiento de cambios de estado del pedido se registra mediante la capacidad transversal de Historial (ver sección 4)
+- Fuera de alcance de esta entrega: edición de pedidos y comentarios de avance
+
 ### 3.5 Módulo de Administración/Excepciones
  
 - Registro de motivo de anulación (mediante el Historial del pedido correspondiente)

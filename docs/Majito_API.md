@@ -1,11 +1,11 @@
 # Majito — API del backend (versión provisional)
  
-Descripción de las rutas del backend tal como están implementadas al 30/10/2026. Es una versión
+Descripción de las rutas del backend tal como están implementadas al 10/12/2026. Es una versión
 provisional: la API cambiará cuando se incorpore el login con JWT (ver sección 6).
  
 ## 1. Convenciones
  
-- **URL base (local):** `http://localhost:3000`. No hay prefijo `/api`.
+- **URL base:** `http://localhost:3000` en local y `https://majito.onrender.com` en producción. No hay prefijo `/api`.
 - **Formato:** JSON en pedidos y respuestas.
 - **Identificación del usuario (provisional):** hasta tener autenticación, el usuario que realiza
   la acción viaja en el pedido: como `usuarioId` en el body (o en la query en el listado de
@@ -16,9 +16,9 @@ provisional: la API cambiará cuando se incorpore el login con JWT (ver sección
 - **Identificadores:** los `id` son los `_id` de MongoDB (24 caracteres hexadecimales). Un id con otro formato devuelve `400`.
 - **Email duplicado:** crear o modificar un usuario con un email que ya existe devuelve `409`.
 - **Recurso inexistente:** consultar, modificar o inactivar con un `id` válido que no existe devuelve `404`.
-- **Errores de reglas de negocio:** una transición inválida, un usuario sin permiso o un ticket
-  que no existe devuelven un error con un mensaje descriptivo en `message`. La falta de stock al
-  facturar devuelve `400` con el mensaje `Stock insuficiente para "<producto>" (se necesitan N)`.
+- **Errores de reglas de negocio:** una transición inválida devuelve `400` y un usuario sin permiso,
+  inactivo o inexistente devuelve `403`, siempre con un mensaje descriptivo en `message`. La falta de
+  stock al facturar devuelve `400` con el mensaje `Stock insuficiente para "<producto>" (se necesitan N)`.
 ## 2. Tickets
  
 | Método y ruta | Descripción | Datos |
@@ -30,17 +30,19 @@ provisional: la API cambiará cuando se incorpore el login con JWT (ver sección
 | `PATCH /tickets/:id/anular` | Anula el ticket (CU-13) | Body: `usuarioId`, `motivo` (obligatorio) |
 | `PATCH /tickets/:id/rechazar` | Rechaza el ticket (CU-11) | Body: `usuarioId`, `motivo` (obligatorio) |
 | `POST /tickets/:id/reemplazo` | Crea un ticket de reemplazo de uno rechazado (CU-12) | Body: `creadoPor`, `items` (mínimo 1), `notas` (opcional) |
-| `POST /tickets` exige que `creadoPor` sea un usuario activo con rol Vendedor o Administración. Si no lo es, responde `403`. |
  
 Notas:
- 
+
+- `POST /tickets` exige que `creadoPor` sea un usuario activo con rol Vendedor o Administración; si no lo es, responde `403`.
 - `avanzar` no recibe el estado destino: el sistema calcula el siguiente según el estado actual
   (creado → en_revision → en_preparacion → listo_para_facturar → facturado → entregado → cerrado)
-  y valida que el rol del usuario pueda hacer esa transición.
+  y valida que el rol del usuario pueda hacer esa transición; si no puede, responde `403`.
+  El paso de `en_preparacion` a `listo_para_facturar` es exclusivo de Depósito.
 - Al avanzar de `listo_para_facturar` a `facturado`, el sistema descuenta el stock de cada ítem
   (RF-15). Si algún ítem no alcanza, no se factura ni se descuenta nada.
-- Al anular un ticket `facturado`, el sistema reintegra el stock automáticamente (RF-07).
-- Un ticket `rechazado` con reemplazos no puede anularse.
+- `rechazar` lo pueden usar Depósito y Administración, desde `creado` hasta `listo_para_facturar` inclusive.
+- `anular` es exclusivo de Administración. Al anular un ticket `facturado`, el sistema reintegra el stock automáticamente (RF-07). Un ticket `rechazado` con reemplazos no puede anularse.
+- `reemplazo` lo pueden usar Vendedor y Administración, solo sobre un ticket `rechazado`. El cliente se toma del ticket original.
 - Estados posibles: `creado`, `en_revision`, `en_preparacion`, `listo_para_facturar`, `facturado`,
   `entregado`, `cerrado`, `anulado`, `rechazado`.
 Forma de un ticket en las respuestas:
@@ -94,7 +96,7 @@ Notas:
 - `motivo` es obligatorio cuando el tipo es `ajuste_manual`.
 - `cantidad` es positiva para sumar stock y negativa para restarlo. Un movimiento que dejaría el
   stock en negativo es rechazado (RNF-08).
-Campos de un movimiento: `productoId`, `tipo`, `cantidad`, `usuarioId`, `fecha`, `ticketId`
+- Campos de un movimiento: `productoId`, `tipo`, `cantidad`, `usuarioId`, `fecha`, `ticketId`
 (solo en descuentos y reintegros) y `motivo`.
  
 ## 5. Usuarios
@@ -108,7 +110,10 @@ Campos de un movimiento: `productoId`, `tipo`, `cantidad`, `usuarioId`, `fecha`,
 | `DELETE /users/:id` | Inactiva un usuario (`activo = false`); no lo elimina (RF-04) | — |
  
 La contraseña se guarda con hash (bcrypt) y nunca se devuelve en las respuestas (RF-03).
-`rol` toma uno de los valores del enum `Role` (vendedor, administración o depósito).
+`rol` toma uno de los valores del enum `Role`: `vendedor`, `administracion` o `deposito`.
+
+Limitación conocida: estas rutas todavía no exigen un usuario de Administración. El frontend solo
+muestra el panel de Usuarios a ese rol, pero la API acepta pedidos de cualquiera.
  
 ### 5.1 Inicio de sesión
 
@@ -134,4 +139,7 @@ El login no emite token: valida las credenciales y devuelve el usuario. Las acci
 | Comentarios de avance | RF-17 | Ruta a definir |
 | Importación masiva del stock inicial desde planilla | RF-12 | Ruta a definir |
 | Listado general de movimientos de stock | RF-14 | `GET /movimientos-stock` |
+| Restringir las rutas de usuarios a Administración | RF-04, RNF-03 | `POST /users`, `PATCH /users/:id`, `DELETE /users/:id` |
+| Nombre del usuario en el historial del ticket | RF-09 | `GET /tickets/:id` |
+| Paginación del listado de tickets | RNF-10 | `GET /tickets` con parámetros de página |
  

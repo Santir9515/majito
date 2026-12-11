@@ -1,5 +1,5 @@
 # Majito – Requerimientos Funcionales y No Funcionales
-**Trabajo Final Integrador – 2.ª entrega**
+**Trabajo Final Integrador – Entrega Final**
  
 ## 0. Cambios en esta revisión
  
@@ -23,19 +23,19 @@ Revisión posterior: se precisaron RF-07 y RF-08 (alcance de anulación y rechaz
 - **RF-01:** El sistema debe permitir el login de usuarios mediante email y contraseña.
 - **RF-02:** El sistema debe reconocer 3 roles (vendedor, administración, depósito), cada uno con permisos y vistas diferenciadas.
 - **RF-03:** Las contraseñas deben almacenarse hasheadas, nunca en texto plano ni expuestas por la API.
-- **RF-04:** El sistema debe permitir inactivar un usuario (campo `activo = false`) en lugar de eliminarlo, impidiendo su login pero preservando el historial de acciones que ya haya registrado.
+- **RF-04:** El sistema debe permitir a administración dar de alta usuarios (nombre, email, contraseña y rol) e inactivarlos (campo `activo = false`) en lugar de eliminarlos, impidiendo su login pero preservando el historial de acciones que ya hayan registrado.
 ### Gestión de pedidos (tickets)
-- **RF-05:** El sistema debe permitir crear un ticket con cliente, uno o más ítems (producto y cantidad) y notas opcionales.
+- **RF-05:** El sistema debe permitir crear un ticket con cliente, uno o más ítems (producto y cantidad) y notas opcionales. Pueden crearlo Vendedor y Administración.
 - **RF-06:** El sistema debe permitir hacer avanzar un ticket únicamente por las siguientes transiciones, respetando qué rol puede disparar cada una:
-  - creado → en_revision
-  - en_revision → en_preparacion
-  - en_preparacion → listo_para_facturar
-  - listo_para_facturar → facturado
-  - facturado → entregado
-  - entregado → cerrado
+  - creado → en_revision (Administración)
+  - en_revision → en_preparacion (Depósito o Administración)
+  - en_preparacion → listo_para_facturar (solo Depósito, porque confirma que el pedido está armado)
+  - listo_para_facturar → facturado (Administración)
+  - facturado → entregado (Depósito o Administración)
+  - entregado → cerrado (Administración)
   Las transiciones hacia "anulado" (RF-07) y "rechazado" (RF-08) no forman parte de este flujo lineal y se rigen por las condiciones propias de cada una.
 - **RF-07:** El sistema debe permitir anular un ticket desde el estado "creado" hasta "facturado" inclusive, o un ticket "rechazado" que no tenga tickets de reemplazo, con motivo obligatorio. La anulación es exclusiva del rol Administración. Si el ticket anulado estaba "facturado", el sistema debe reintegrar automáticamente el stock descontado. El sistema anula el ticket pero no la factura: la nota de crédito la emite Administración por separado en Tango. Administración debe anular el ticket recién cuando la mercadería haya vuelto al depósito, ya que el reintegro de stock es automático; el sistema no controla este punto.
-- **RF-08:** El sistema debe permitir rechazar un ticket desde el estado "creado" hasta "listo_para_facturar" inclusive (por falta de stock o diferencia detectada en depósito), con motivo obligatorio. Un ticket rechazado puede tener uno o más tickets de reemplazo (por ejemplo, cuando el pedido se desglosa), creados por Vendedor o Administración y vinculados al original en ambos sentidos.
+- **RF-08:** El sistema debe permitir rechazar un ticket desde el estado "creado" hasta "listo_para_facturar" inclusive (por falta de stock o diferencia detectada en depósito), con motivo obligatorio. El rechazo lo realizan Depósito o Administración. Un ticket rechazado puede tener uno o más tickets de reemplazo (por ejemplo, cuando el pedido se desglosa), creados por Vendedor o Administración y vinculados al original en ambos sentidos.
 - **RF-09:** El sistema debe registrar un historial de cada cambio de estado, indicando quién lo hizo y cuándo.
 - **RF-10:** El sistema no debe permitir facturar un ticket que no llegó al estado "listo para facturar".
 - **RF-16:** El sistema debe permitir modificar el cliente, los ítems, las cantidades y las notas de un ticket: el vendedor, solo mientras el ticket esté en "creado"; administración, hasta "listo_para_facturar" inclusive. Superado ese estado, el sistema debe impedir la edición; la corrección se realiza anulando el ticket (RF-07) y creando uno nuevo. El rol depósito no puede modificar cliente, producto ni cantidad.
