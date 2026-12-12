@@ -31,6 +31,9 @@ import { ROLES_CREAR_REEMPLAZO } from './transiciones-estado';
 import { MovimientosStockService } from '../movimientos-stock/movimientos-stock.service';
 import { TipoMovimiento } from '../movimientos-stock/enums/tipo-movimiento.enum';
 import { ListarTicketsDto } from './dto/listar-tickets.dto';
+import { Unidad } from '../productos/enums/unidad.enum';
+import { validarCantidad } from '../common/cantidades';
+
 
 @Injectable()
 export class TicketsService {
@@ -42,7 +45,7 @@ export class TicketsService {
   ) {}
 
   // Snapshot: nombre y código se copian del catálogo, nunca los manda el client
-  private async construirItemsConSnapshot(items: ItemPedidoDto[]) {
+    private async construirItemsConSnapshot(items: ItemPedidoDto[]) {
     return Promise.all(
       items.map(async (item) => {
         const producto = await this.productoModel.findById(item.productoId);
@@ -51,10 +54,16 @@ export class TicketsService {
             `Producto ${item.productoId} no encontrado`,
           );
         }
+        const unidad = producto.unidad ?? Unidad.PZ;
+        const error = validarCantidad(item.cantidad, unidad);
+        if (error) {
+          throw new BadRequestException(`${producto.nombre}: ${error}`);
+        }
         return {
           productoId: producto._id,
           productoNombre: producto.nombre,
           productoCodigo: producto.codigo,
+          productoUnidad: unidad,
           cantidad: item.cantidad,
         };
       }),

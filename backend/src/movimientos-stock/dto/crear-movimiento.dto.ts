@@ -16,7 +16,7 @@ export class CrearMovimientoDto {
   @IsIn([TipoMovimiento.MIGRACION_INICIAL, TipoMovimiento.AJUSTE_MANUAL])
   tipo: TipoMovimiento;
 
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
   cantidad: number;
 
   // Interim: hasta tener JWT, el usuario viaja en el body
