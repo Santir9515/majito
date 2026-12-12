@@ -1,4 +1,5 @@
-import { IsMongoId, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsMongoId, IsNotEmpty, IsNumber, IsOptional, IsString, Min, IsEnum } from 'class-validator';
+import { Unidad } from '../enums/unidad.enum';
 
 export class CreateProductoDto {
   @IsNotEmpty()
@@ -13,9 +14,14 @@ export class CreateProductoDto {
   @IsString()
   categoria?: string;
 
+  @IsOptional()
   @IsNumber()
   @Min(0)
-  precio: number;
+  precio?: number;
+
+  @IsOptional()
+  @IsEnum(Unidad)
+  unidad?: Unidad;
 
   @IsOptional()
   @IsNumber()

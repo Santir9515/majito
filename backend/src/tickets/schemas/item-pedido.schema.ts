@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
+import { Unidad } from '../../productos/enums/unidad.enum';
 
 @Schema({ _id: false })
 export class ItemPedido {
@@ -14,6 +15,9 @@ export class ItemPedido {
 
   @Prop({ required: true, min: 1 })
   cantidad: number;
+
+  @Prop({ enum: Unidad })
+  productoUnidad?: Unidad;
 }
 
 export const ItemPedidoSchema = SchemaFactory.createForClass(ItemPedido);

@@ -3,9 +3,10 @@ import {
   IsArray,
   IsMongoId,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
+  IsPositive,
   IsString,
-  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -14,7 +15,9 @@ export class ItemPedidoDto {
   @IsMongoId()
   productoId: string;
 
-  @Min(1)
+  // Hasta 2 decimales; la regla de enteros para piezas se valida en el servicio.
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
   cantidad: number;
 }
 

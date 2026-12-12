@@ -18,6 +18,8 @@ import {
   Producto,
   ProductoDocument,
 } from '../productos/schemas/producto.schema';
+import { Unidad } from '../productos/enums/unidad.enum';
+import { redondear2, validarCantidad } from '../common/cantidades';
 
 @Injectable()
 export class MovimientosStockService {
@@ -27,6 +29,29 @@ export class MovimientosStockService {
     @InjectModel(Producto.name) private productoModel: Model<ProductoDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
   ) {}
+
+  // Suma `delta` al stock y redondea a 2 decimales en una sola operación atómica.
+  // Con `exigirStock`, solo descuenta si alcanza; si no, devuelve null.
+  private sumarStock(
+    productoId: Types.ObjectId,
+    delta: number,
+    exigirStock = delta < 0,
+  ) {
+    const filtro = exigirStock
+      ? { _id: productoId, stockActual: { $gte: -delta } }
+      : { _id: productoId };
+     return this.productoModel.findOneAndUpdate(
+      filtro,
+      [
+        {
+          $set: {
+            stockActual: { $round: [{ $add: ['$stockActual', delta] }, 2] },
+          },
+        },
+      ],
+      { new: true, updatePipeline: true },
+    );
+  }
 
   async registrarManual(dto: CrearMovimientoDto) {
     const usuario = await this.userModel.findById(dto.usuarioId);
@@ -48,6 +73,15 @@ export class MovimientosStockService {
       throw new NotFoundException(`Producto ${dto.productoId} no encontrado`);
     }
 
+    // M2 admite hasta 2 decimales; PZ, solo enteros
+    const errorCantidad = validarCantidad(
+      Math.abs(dto.cantidad),
+      producto.unidad ?? Unidad.PZ,
+    );
+    if (errorCantidad) {
+      throw new BadRequestException(`${producto.nombre}: ${errorCantidad}`);
+    }
+
     if (dto.tipo === TipoMovimiento.MIGRACION_INICIAL) {
       if (dto.cantidad < 0) {
         throw new BadRequestException(
@@ -66,15 +100,7 @@ export class MovimientosStockService {
     }
 
     // Una sola operación atómica: si es un egreso, solo se aplica si alcanza el stock
-    const filtro =
-      dto.cantidad < 0
-        ? { _id: producto._id, stockActual: { $gte: -dto.cantidad } }
-        : { _id: producto._id };
-    const actualizado = await this.productoModel.findOneAndUpdate(
-      filtro,
-      { $inc: { stockActual: dto.cantidad } },
-      { new: true },
-    );
+    const actualizado = await this.sumarStock(producto._id, dto.cantidad);
     if (!actualizado) {
       throw new BadRequestException(
         `Stock insuficiente: hay ${producto.stockActual} y se intenta descontar ${-dto.cantidad}`,
@@ -85,7 +111,7 @@ export class MovimientosStockService {
       const movimiento = await new this.movimientoModel({
         productoId: producto._id,
         tipo: dto.tipo,
-        cantidad: dto.cantidad,
+        cantidad: redondear2(dto.cantidad),
         usuarioId: usuario._id,
         motivo: dto.motivo,
         fecha: new Date(),
@@ -93,10 +119,7 @@ export class MovimientosStockService {
       return { movimiento, stockActual: actualizado.stockActual };
     } catch (error) {
       // Si no se pudo registrar el movimiento, se deshace el cambio de stock
-      await this.productoModel.updateOne(
-        { _id: producto._id },
-        { $inc: { stockActual: -dto.cantidad } },
-      );
+      await this.sumarStock(producto._id, -dto.cantidad, false);
       throw error;
     }
   }
@@ -142,13 +165,7 @@ export class MovimientosStockService {
     try {
       for (const item of items) {
         const delta = signo * item.cantidad;
-        const filtro =
-          delta < 0
-            ? { _id: item.productoId, stockActual: { $gte: -delta } }
-            : { _id: item.productoId };
-        const actualizado = await this.productoModel.findOneAndUpdate(filtro, {
-          $inc: { stockActual: delta },
-        });
+        const actualizado = await this.sumarStock(item.productoId, delta);
         if (!actualizado) {
           throw new BadRequestException(
             `Stock insuficiente para "${item.productoNombre}" (se necesitan ${item.cantidad})`,
@@ -161,7 +178,7 @@ export class MovimientosStockService {
         items.map((item) => ({
           productoId: item.productoId,
           tipo,
-          cantidad: signo * item.cantidad,
+          cantidad: redondear2(signo * item.cantidad),
           usuarioId,
           ticketId,
           fecha: new Date(),
@@ -171,10 +188,7 @@ export class MovimientosStockService {
       // Se deshacen los ítems que ya se habían aplicado
       await Promise.all(
         aplicados.map((item) =>
-          this.productoModel.updateOne(
-            { _id: item.productoId },
-            { $inc: { stockActual: -signo * item.cantidad } },
-          ),
+          this.sumarStock(item.productoId, -signo * item.cantidad, false),
         ),
       );
       throw error;
@@ -185,12 +199,7 @@ export class MovimientosStockService {
   async deshacerPorTicket(ticketId: Types.ObjectId, tipo: TipoMovimiento) {
     const movimientos = await this.movimientoModel.find({ ticketId, tipo });
     await Promise.all(
-      movimientos.map((m) =>
-        this.productoModel.updateOne(
-          { _id: m.productoId },
-          { $inc: { stockActual: -m.cantidad } },
-        ),
-      ),
+      movimientos.map((m) => this.sumarStock(m.productoId, -m.cantidad, false)),
     );
     await this.movimientoModel.deleteMany({ ticketId, tipo });
   }
