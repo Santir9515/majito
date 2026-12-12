@@ -47,7 +47,7 @@ export default function InventarioPage() {
             <tr>
               <th>Código</th>
               <th>Nombre</th>
-              <th>Categoría</th>
+              <th>Unidad</th>
               <th>Stock actual</th>
               <th>Precio de costo</th>
               <th>Estado</th>

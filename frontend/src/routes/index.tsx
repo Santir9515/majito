@@ -3,11 +3,12 @@ import MainLayout from '../layouts/MainLayout';
 import LoginPage from '../pages/LoginPage';
 import PedidosPage from '../pages/PedidosPage';
 import CatalogoPage from '../pages/CatalogoPage';
-import InventarioPage from '../pages/InventarioPage';
+import ImportacionPage from '../pages/ImportacionPage';
 import UsuariosPage from '../pages/UsuariosPage';
 import RutaPorRol from './RutaPorRol';
 import RutaProtegida from './RutaProtegida';
 import PedidoDetallePage from '../pages/PedidoDetallePage';
+import InventarioPage from '../pages/InventarioPage';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -20,7 +21,7 @@ export const router = createBrowserRouter([
         element: <MainLayout />,
         children: [
           { index: true, element: <Navigate to="/pedidos" replace /> },
-          { path: 'pedidos/:id', element: <PedidoDetallePage /> },
+            { path: 'pedidos/:id', element: <PedidoDetallePage /> },
           { path: 'pedidos', element: <PedidosPage /> },
           { path: 'catalogo', element: <CatalogoPage /> },
           {
@@ -28,6 +29,14 @@ export const router = createBrowserRouter([
             element: (
               <RutaPorRol ruta="/inventario">
                 <InventarioPage />
+              </RutaPorRol>
+            ),
+          },
+          {
+            path: 'importacion',
+            element: (
+              <RutaPorRol ruta="/importacion">
+                <ImportacionPage />
               </RutaPorRol>
             ),
           },

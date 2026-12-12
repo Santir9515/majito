@@ -16,3 +16,46 @@ export function listarProductos(usuarioId?: string): Promise<Producto[]> {
 export function obtenerProducto(id: string, usuarioId?: string): Promise<Producto> {
   return pedirJSON<Producto>(conUsuario(`/productos/${id}`, usuarioId));
 }
+
+// Fila de la planilla de Tango ya leída. Los valores se mandan tal como vienen:
+// el backend valida cada fila e informa el motivo de cada error.
+export interface FilaImportacion {
+  codigo: unknown;
+  nombre: unknown;
+  unidad: unknown;
+  stock: unknown;
+  precio?: unknown;
+  precioCosto?: unknown;
+}
+
+export interface ResultadoFila {
+  fila: number;
+  codigo: string;
+  resultado: 'creado' | 'actualizado' | 'error';
+  stockCargado: number;
+  detalle?: string;
+}
+
+export interface ResultadoImportacion {
+  simulacion: boolean;
+  resumen: {
+    filas: number;
+    creados: number;
+    actualizados: number;
+    errores: number;
+    conStockCargado: number;
+  };
+  filas: ResultadoFila[];
+}
+
+// POST /productos/importar. Con simular = true, el backend informa qué haría sin guardar nada.
+export function importarProductos(
+  usuarioId: string,
+  filas: FilaImportacion[],
+  simular: boolean,
+): Promise<ResultadoImportacion> {
+  return pedirJSON<ResultadoImportacion>('/productos/importar', {
+    method: 'POST',
+    body: JSON.stringify({ usuarioId, simular, filas }),
+  });
+}
