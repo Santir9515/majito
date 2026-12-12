@@ -3,6 +3,7 @@ import type { Producto } from '../types';
 import { listarProductos } from '../services/productosService';
 import { useUsuarioActual } from '../hooks/useUsuarioActual';
 import { puedeVerPrecios } from '../utils/permisos';
+import { NOMBRE_UNIDAD } from '../utils/unidades';
 
 const formatoPesos = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
 
@@ -47,7 +48,7 @@ export default function CatalogoPage() {
             <tr>
               <th>Código</th>
               <th>Nombre</th>
-              <th>Categoría</th>
+              <th>Unidad</th>
               {verPrecios && <th>Precio de lista</th>}
               {verCosto && <th>Precio de costo</th>}
               <th>Estado</th>
@@ -58,7 +59,7 @@ export default function CatalogoPage() {
               <tr key={p._id}>
                 <td>{p.codigo}</td>
                 <td>{p.nombre}</td>
-                <td>{p.categoria ?? '—'}</td>
+                <td>{NOMBRE_UNIDAD[p.unidad]}</td>
                 {verPrecios && (
                   <td>{p.precio !== undefined ? formatoPesos.format(p.precio) : '—'}</td>
                 )}
