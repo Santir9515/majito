@@ -6,6 +6,7 @@ import { listarProductos } from '../services/productosService';
 import { crearReemplazo } from '../services/pedidosService';
 import { useUsuarioActual } from '../hooks/useUsuarioActual';
 import { puedeCrearReemplazo } from '../utils/accionesPedido';
+import { formatearCantidad, NOMBRE_UNIDAD, pasoCantidad, validarCantidad } from '../utils/unidades';
 
 interface Renglon {
   productoId: string;
@@ -55,6 +56,15 @@ export default function ReemplazoPedido({ pedido }: Props) {
     setRenglones((actuales) => actuales.filter((_, i) => i !== indice));
   }
 
+  // Unidad del producto: del catálogo si ya se cargó, o la guardada en el pedido rechazado.
+  function unidadDe(productoId: string) {
+    return (
+      productos.find((p) => p._id === productoId)?.unidad ??
+      pedido.items.find((i) => i.productoId === productoId)?.productoUnidad ??
+      'PZ'
+    );
+  }
+
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -63,9 +73,20 @@ export default function ReemplazoPedido({ pedido }: Props) {
       setError('El reemplazo necesita al menos un ítem.');
       return;
     }
-    if (renglones.some((r) => !r.productoId || !Number.isInteger(r.cantidad) || r.cantidad < 1)) {
-      setError('Cada ítem necesita un producto y una cantidad entera mayor a cero.');
-      return;
+    for (const r of renglones) {
+      if (!r.productoId) {
+        setError('Elegí un producto en cada ítem.');
+        return;
+      }
+      const errorCantidad = validarCantidad(r.cantidad, unidadDe(r.productoId));
+      if (errorCantidad) {
+        const nombre =
+          productos.find((p) => p._id === r.productoId)?.nombre ??
+          pedido.items.find((i) => i.productoId === r.productoId)?.productoNombre ??
+          'Producto';
+        setError(`${nombre}: ${errorCantidad}.`);
+        return;
+      }
     }
 
     setGuardando(true);
@@ -106,17 +127,19 @@ export default function ReemplazoPedido({ pedido }: Props) {
             <option value="">Elegí un producto…</option>
             {productos.map((p) => (
               <option key={p._id} value={p._id}>
-                {p.codigo} — {p.nombre}
+                {p.codigo} — {p.nombre} (stock: {formatearCantidad(p.stockActual, p.unidad)})
               </option>
             ))}
           </select>{' '}
           <input
             type="number"
-            min={1}
+            min={pasoCantidad(unidadDe(r.productoId))}
+            step={pasoCantidad(unidadDe(r.productoId))}
             value={r.cantidad}
             onChange={(e) => cambiarRenglon(i, { cantidad: Number(e.target.value) })}
-            style={{ width: '5rem' }}
+            style={{ width: '6rem' }}
           />{' '}
+          {r.productoId && NOMBRE_UNIDAD[unidadDe(r.productoId)]}{' '}
           <button type="button" onClick={() => quitarRenglon(i)}>
             Quitar
           </button>

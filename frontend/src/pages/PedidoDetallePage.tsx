@@ -6,6 +6,7 @@ import { NOMBRE_ESTADO } from '../utils/estadosPedido';
 import AccionesPedido from '../components/AccionesPedido';
 import ReemplazoPedido from '../components/ReemplazoPedido';
 import { useActualizacionPeriodica } from '../hooks/useActualizacionPeriodica';
+import { formatearCantidad } from '../utils/unidades';
 
 const formatoFecha = new Intl.DateTimeFormat('es-AR', {
   dateStyle: 'short',
@@ -101,7 +102,7 @@ export default function PedidoDetallePage() {
                 <tr key={i}>
                   <td>{item.productoCodigo}</td>
                   <td>{item.productoNombre}</td>
-                  <td>{item.cantidad}</td>
+                  <td>{formatearCantidad(item.cantidad, item.productoUnidad)}</td>
                 </tr>
               ))}
             </tbody>

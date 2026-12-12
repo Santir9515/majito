@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Producto } from '../types';
 import { listarProductos } from '../services/productosService';
 import { useUsuarioActual } from '../hooks/useUsuarioActual';
+import { formatearCantidad, NOMBRE_UNIDAD } from '../utils/unidades';
 
 const formatoPesos = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
 
@@ -57,8 +58,8 @@ export default function InventarioPage() {
               <tr key={p._id}>
                 <td>{p.codigo}</td>
                 <td>{p.nombre}</td>
-                <td>{p.categoria ?? '—'}</td>
-                <td>{p.stockActual}</td>
+                <td>{NOMBRE_UNIDAD[p.unidad]}</td>
+                <td>{formatearCantidad(p.stockActual, p.unidad)}</td>
                 <td>{p.precioCosto !== undefined ? formatoPesos.format(p.precioCosto) : '—'}</td>
                 <td>{p.activo ? 'Activo' : 'Inactivo'}</td>
               </tr>
