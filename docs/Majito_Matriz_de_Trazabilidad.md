@@ -43,7 +43,7 @@ El estado considera el sistema completo: backend y frontend, ambos desplegados. 
 | RNF-07 Repositorio único con ramas y Pull Requests | GitHub | Hecho | |
 | RNF-08 Consistencia del stock ante concurrencia | Operación atómica condicionada, sin transacciones | Hecho | Verificado el 27/10/2026: con stock 1 y dos tickets, se factura exactamente uno y el stock final es 0. |
 | RNF-09 Precio de costo visible solo para Administración | `precioCosto` está excluido por defecto de las consultas y solo se incluye para un Administración activo | Parcial | La identificación por `usuarioId` no está autenticada: la restricción real depende del login (RF-01). |
-| RNF-10 Rendimiento de listado de pedidos y catálogo | Medición de tiempos de respuesta del backend en producción | Hecho | Verificado el 10/12/2026 con 5 usuarios simultáneos y 100 solicitudes por ruta: p95 de 1,24 s en el listado de pedidos y de 0,46 s en el catálogo (máximos de 1,67 s y 1,40 s). El arranque en frío de Render queda excluido. |
+| RNF-10 Rendimiento de listado de pedidos y catálogo | Medición de tiempos de respuesta del backend desplegado | Hecho | Dos mediciones con 5 usuarios simultáneos y 100 solicitudes por ruta, sin contar el arranque en frío de Render. 10/12/2026: p95 de 1,24 s en el listado de pedidos y de 0,46 s en el catálogo. 13/12/2026 (dos corridas, 16:36 y 16:42): p95 de 498 a 600 ms en `/tickets` y de 303 a 311 ms en `/productos`, sin errores. Pruebas hechas desde una PC y con el volumen de datos de ese momento. |
 
 ## 3. Verificación cruzada
  
