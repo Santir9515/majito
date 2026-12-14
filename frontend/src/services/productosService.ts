@@ -17,6 +17,19 @@ export function obtenerProducto(id: string, usuarioId?: string): Promise<Product
   return pedirJSON<Producto>(conUsuario(`/productos/${id}`, usuarioId));
 }
 
+// PATCH /productos/:id: solo Administración puede modificar precios (RF-18).
+export function actualizarPrecios(
+  id: string,
+  usuarioId: string,
+  precios: { precio?: number; precioCosto?: number },
+): Promise<Producto> {
+  return pedirJSON<Producto>(`/productos/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ usuarioId, ...precios }),
+  });
+}
+
+
 // Fila de la planilla de Tango ya leída. Los valores se mandan tal como vienen:
 // el backend valida cada fila e informa el motivo de cada error.
 export interface FilaImportacion {
