@@ -14,9 +14,17 @@ export function formatearCantidad(cantidad: number, unidad: Unidad = 'PZ'): stri
   return `${formatoCantidad.format(cantidad)} ${texto}`;
 }
 
-// Paso del campo numérico: centésimas para m², enteros para piezas.
-export function pasoCantidad(unidad: Unidad = 'PZ'): number {
-  return unidad === 'M2' ? 0.01 : 1;
+// Lo que se puede escribir en el campo de cantidad: piezas, solo enteros;
+// m², un separador (coma o punto) y hasta 2 decimales.
+export function entradaCantidadValida(texto: string, unidad: Unidad = 'PZ'): boolean {
+  return unidad === 'PZ' ? /^\d*$/.test(texto) : /^\d*([.,]\d{0,2})?$/.test(texto);
+}
+
+// Convierte el texto del campo a número, aceptando coma o punto como separador decimal.
+// Devuelve NaN si no es un número válido.
+export function leerCantidad(texto: string): number {
+  const normalizado = texto.trim().replace(',', '.');
+  return /^\d+(\.\d+)?$/.test(normalizado) ? Number(normalizado) : NaN;
 }
 
 // Misma regla que el backend: m² hasta 2 decimales, piezas solo enteros.

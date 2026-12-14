@@ -191,6 +191,28 @@ button:disabled {
   background: var(--color-peligro-oscuro);
 }
 
+/* Aviso informativo debajo de un campo (no bloquea la acción) */
+.aviso {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: #8a5a00;
+}
+
+
+.error-campo {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--color-peligro);
+}
+
+input.campo--error,
+select.campo--error {
+  border-color: var(--color-peligro);
+}
+
 /* "Cerrar sesión" en el menú lateral */
 .layout__usuario button {
   color: #fff;
@@ -266,4 +288,122 @@ select {
   .layout__contenido form input:not([type='number']) {
     width: 100%;
   }
+
+  .items__encabezado {
+    display: none;
+  }
+
+  .item {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+  }
+
+  .item__producto {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ===== Formularios de pedido (alta y reemplazo) ===== */
+.layout__contenido .formulario {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+}
+
+.layout__contenido .formulario h3 {
+  margin: 0;
+}
+
+.campo-bloque {
+  display: grid;
+  gap: 6px;
+}
+
+.etiqueta,
+.items__encabezado {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3e4c59;
+}
+
+.etiqueta__opcional {
+  font-weight: 400;
+  color: #7b8794;
+}
+
+.campo-bloque input,
+.campo-bloque textarea,
+.item select {
+  width: 100%;
+}
+
+.campo-bloque textarea {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  resize: vertical;
+}
+
+/* Ítems: producto | cantidad con unidad | quitar */
+.items {
+  display: grid;
+  gap: 10px;
+}
+
+.items__encabezado,
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem 2.5rem;
+  gap: 8px;
+  align-items: start;
+}
+
+.item__aviso {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.cantidad {
+  display: flex;
+}
+
+.cantidad input {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.cantidad__unidad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  color: #52606d;
+  background: #f5f6f8;
+  border: 1px solid var(--color-borde);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.item__quitar {
+  width: 100%;
+  padding: 7px 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.boton--agregar {
+  justify-self: start;
+  border-style: dashed;
+}
+
+.formulario__acciones {
+  display: flex;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #e4e7eb;
 }
