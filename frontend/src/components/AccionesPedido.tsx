@@ -61,7 +61,7 @@ export default function AccionesPedido({ pedido, onActualizado }: Props) {
   }
 
   return (
-    <div>
+    <div className="tarjeta">
       <h3>Acciones</h3>
 
       {accion === null ? (
