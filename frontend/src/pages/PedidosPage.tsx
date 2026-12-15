@@ -7,7 +7,7 @@ import { useUsuarioActual } from '../hooks/useUsuarioActual';
 import { useActualizacionPeriodica } from '../hooks/useActualizacionPeriodica';
 import NuevoPedidoForm from '../components/NuevoPedidoForm';
 import Paginacion from '../components/Paginacion';
-import { normalizar } from '../utils/texto';
+import { iniciales, normalizar } from '../utils/texto';
 
 const POR_PAGINA = 10;
 
@@ -18,14 +18,6 @@ const formatoFecha = new Intl.DateTimeFormat('es-AR', {
   hour: '2-digit',
   minute: '2-digit',
 });
-
-// Iniciales de la primera y la última palabra: "Prueba unidades" → "PU", "Majito numero 1" → "M1".
-function iniciales(nombre: string) {
-  const palabras = nombre.trim().split(/\s+/).filter(Boolean);
-  if (palabras.length === 0) return '?';
-  const ultima = palabras.length > 1 ? palabras[palabras.length - 1][0] : '';
-  return (palabras[0][0] + ultima).toUpperCase();
-}
 
 export default function PedidosPage() {
   const { usuario } = useUsuarioActual();
