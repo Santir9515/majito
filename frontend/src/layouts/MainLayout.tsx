@@ -35,7 +35,9 @@ export default function MainLayout() {
       </aside>
 
       <main className="layout__contenido">
-        <Outlet />
+        <div className="layout__pagina">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

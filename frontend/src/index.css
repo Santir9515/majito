@@ -125,6 +125,13 @@ body {
   padding: 24px;
 }
 
+/* En pantallas anchas, el contenido no se estira de punta a punta */
+/* Ancho máximo del contenido, centrado en pantallas anchas */
+.layout__pagina {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
 .layout__contenido h2 {
   margin-top: 0;
 }
@@ -581,14 +588,21 @@ tbody tr:hover {
   border-radius: 999px;
 }
 
+/* Versión grande, para el encabezado del detalle */
+.estado--grande {
+  margin-top: 6px;
+  padding: 5px 14px;
+  font-size: 0.9rem;
+}
+
 .estado--creado { color: #1d4ed8; background: #e0ecff; }
 .estado--en_revision { color: #6d28d9; background: #ede9fe; }
 .estado--en_preparacion { color: #c2410c; background: #ffedd5; }
 .estado--listo_para_facturar { color: #a16207; background: #fef3c7; }
 .estado--facturado { color: #15803d; background: #dcfce7; }
 .estado--entregado { color: #0f766e; background: #ccfbf1; }
-.estado--cerrado { color: #374151; background: #e5e7eb; }
-.estado--anulado { color: #6b7280; background: #f1f3f5; }
+.estado--cerrado { color: #1f2937; background: #d1d5db; }
+.estado--anulado { color: #4b5563; background: #e5e7eb; }
 .estado--rechazado { color: #b91c1c; background: #fee2e2; }
 
 /* ===== 10. Pantallas chicas (RNF-01) ===== */

@@ -9,9 +9,16 @@ import { useActualizacionPeriodica } from '../hooks/useActualizacionPeriodica';
 import { formatearCantidad } from '../utils/unidades';
 
 const formatoFecha = new Intl.DateTimeFormat('es-AR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
 });
+
+function fecha(valor: string) {
+  return formatoFecha.format(new Date(valor));
+}
 
 export default function PedidoDetallePage() {
   const { id } = useParams<{ id: string }>();
@@ -44,23 +51,84 @@ export default function PedidoDetallePage() {
 
   return (
     <div>
-      <p>
-        <Link to="/pedidos">← Volver a Pedidos</Link>
-      </p>
-      <h2>Detalle del pedido</h2>
+      <Link to="/pedidos" className="enlace-volver">
+        ← Volver a Pedidos
+      </Link>
 
-      {cargando && <p>Cargando pedido…</p>}
-      {error && <p>No se pudo cargar el pedido: {error}</p>}
+      {cargando && !pedido && <p>Cargando pedido…</p>}
+      {error && <p className="error-campo">No se pudo cargar el pedido: {error}</p>}
 
       {pedido && (
         <>
-          <p><strong>Cliente:</strong> {pedido.cliente}</p>
-          <p><strong>Estado:</strong> {NOMBRE_ESTADO[pedido.estado]}</p>
-          <p><strong>Creado:</strong> {formatoFecha.format(new Date(pedido.createdAt))}</p>
-          <p><strong>Última actualización:</strong> {formatoFecha.format(new Date(pedido.updatedAt))}</p>
-          {pedido.notas && <p><strong>Notas:</strong> {pedido.notas}</p>}
-          {pedido.motivoRechazo && <p><strong>Motivo de rechazo:</strong> {pedido.motivoRechazo}</p>}
-          {pedido.motivoAnulacion && <p><strong>Motivo de anulación:</strong> {pedido.motivoAnulacion}</p>}
+          <div className="encabezado-pagina">
+            <div>
+              <h2>{pedido.cliente}</h2>
+              <p className="encabezado-pagina__subtitulo">
+                Pedido creado el {fecha(pedido.createdAt)}
+              </p>
+            </div>
+            <span className={`estado estado--grande estado--${pedido.estado}`}>
+              {NOMBRE_ESTADO[pedido.estado]}
+            </span>
+          </div>
+
+          <section className="tarjeta">
+            <h3>Datos del pedido</h3>
+            <dl className="datos">
+              <div>
+                <dt>Cliente</dt>
+                <dd>{pedido.cliente}</dd>
+              </div>
+              <div>
+                <dt>Creado</dt>
+                <dd>{fecha(pedido.createdAt)}</dd>
+              </div>
+              <div>
+                <dt>Última actualización</dt>
+                <dd>{fecha(pedido.updatedAt)}</dd>
+              </div>
+              {pedido.ticketOrigenId && (
+                <div>
+                  <dt>Reemplaza al pedido</dt>
+                  <dd>
+                    <Link to={`/pedidos/${pedido.ticketOrigenId}`}>Ver original</Link>
+                  </dd>
+                </div>
+              )}
+              {pedido.ticketsReemplazoIds.length > 0 && (
+                <div>
+                  <dt>Pedidos de reemplazo</dt>
+                  <dd>
+                    {pedido.ticketsReemplazoIds.map((rid, i) => (
+                      <span key={rid}>
+                        {i > 0 && ', '}
+                        <Link to={`/pedidos/${rid}`}>Reemplazo {i + 1}</Link>
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {pedido.notas && (
+                <div className="datos__ancho">
+                  <dt>Notas</dt>
+                  <dd>{pedido.notas}</dd>
+                </div>
+              )}
+              {pedido.motivoRechazo && (
+                <div className="datos__ancho">
+                  <dt>Motivo de rechazo</dt>
+                  <dd>{pedido.motivoRechazo}</dd>
+                </div>
+              )}
+              {pedido.motivoAnulacion && (
+                <div className="datos__ancho">
+                  <dt>Motivo de anulación</dt>
+                  <dd>{pedido.motivoAnulacion}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+
           <AccionesPedido
             key={`acciones-${pedido._id}`}
             pedido={pedido}
@@ -70,63 +138,54 @@ export default function PedidoDetallePage() {
             }}
           />
           <ReemplazoPedido key={`reemplazo-${pedido._id}`} pedido={pedido} />
-          {pedido.ticketOrigenId && (
-            <p>
-              <strong>Reemplaza al pedido:</strong>{' '}
-              <Link to={`/pedidos/${pedido.ticketOrigenId}`}>ver original</Link>
-            </p>
-          )}
-          {pedido.ticketsReemplazoIds.length > 0 && (
-            <p>
-              <strong>Pedidos de reemplazo:</strong>{' '}
-              {pedido.ticketsReemplazoIds.map((rid, i) => (
-                <span key={rid}>
-                  {i > 0 && ', '}
-                  <Link to={`/pedidos/${rid}`}>Reemplazo {i + 1}</Link>
-                </span>
-              ))}
-            </p>
-          )}
 
           <h3>Ítems</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Producto</th>
-                <th>Cantidad</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pedido.items.map((item, i) => (
-                <tr key={i}>
-                  <td>{item.productoCodigo}</td>
-                  <td>{item.productoNombre}</td>
-                  <td>{formatearCantidad(item.cantidad, item.productoUnidad)}</td>
+          <div className="tarjeta-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Producto</th>
+                  <th>Cantidad</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {pedido.items.map((item, i) => (
+                  <tr key={i}>
+                    <td>{item.productoCodigo}</td>
+                    <td>{item.productoNombre}</td>
+                    <td>{formatearCantidad(item.cantidad, item.productoUnidad)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h3>Historial</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Estado</th>
-                <th>Motivo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pedido.historial.map((c, i) => (
-                <tr key={i}>
-                  <td>{formatoFecha.format(new Date(c.fecha))}</td>
-                  <td>{NOMBRE_ESTADO[c.estado]}</td>
-                  <td>{c.motivo ?? '-'}</td>
+          <div className="tarjeta-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                  <th>Motivo</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {pedido.historial.map((c, i) => (
+                  <tr key={i}>
+                    <td>{fecha(c.fecha)}</td>
+                    <td>
+                      <span className={`estado estado--${c.estado}`}>
+                        {NOMBRE_ESTADO[c.estado]}
+                      </span>
+                    </td>
+                    <td>{c.motivo ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </div>
