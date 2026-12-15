@@ -13,6 +13,7 @@ import {
 } from '../utils/unidades';
 import { normalizar } from '../utils/texto';
 import Paginacion from '../components/Paginacion';
+import { Link } from 'react-router-dom';
 
 const POR_PAGINA = 10;
 const COLUMNAS = 9;
@@ -67,7 +68,12 @@ export default function InventarioPage() {
   const [tipoAjuste, setTipoAjuste] = useState<TipoAjuste>('ingreso');
   const [cantidad, setCantidad] = useState('');
   const [motivo, setMotivo] = useState('');
-  const [erroresAjuste, setErroresAjuste] = useState<{ cantidad?: string; motivo?: string }>({});
+  const [comprobante, setComprobante] = useState('');
+    const [erroresAjuste, setErroresAjuste] = useState<{
+    cantidad?: string;
+    comprobante?: string;
+    motivo?: string;
+  }>({});
   const [errorAjuste, setErrorAjuste] = useState<string | null>(null); // errores del backend
   const [guardando, setGuardando] = useState(false);
 
@@ -125,6 +131,7 @@ export default function InventarioPage() {
     setTipoAjuste('ingreso');
     setCantidad('');
     setMotivo('');
+    setComprobante('');
     setErroresAjuste({});
     setErrorAjuste(null);
   }
@@ -133,20 +140,23 @@ export default function InventarioPage() {
     e.preventDefault();
     setErrorAjuste(null);
 
-    const errores: { cantidad?: string; motivo?: string } = {};
+    const errores: { cantidad?: string; comprobante?: string; motivo?: string } = {};
     const valor = leerCantidad(cantidad);
     if (cantidad.trim() === '') errores.cantidad = 'Ingresá la cantidad.';
     else if (Number.isNaN(valor)) errores.cantidad = 'Ingresá un número válido (por ejemplo, 1,22).';
     else {
       const errorCantidad = validarCantidad(valor, p.unidad);
       if (errorCantidad) errores.cantidad = oracion(errorCantidad);
+      if (tipoAjuste === 'ingreso' && !comprobante.trim()) {
+      errores.comprobante = 'Ingresá el número de factura o remito.';
+    }
       else if (tipoAjuste === 'baja' && valor > p.stockActual) {
         errores.cantidad = `No hay stock suficiente: hay ${formatearCantidad(p.stockActual, p.unidad)}.`;
       }
     }
     if (!motivo.trim()) errores.motivo = 'Ingresá el motivo del ajuste.';
     setErroresAjuste(errores);
-    if (errores.cantidad || errores.motivo) return;
+    if (errores.cantidad || errores.comprobante || errores.motivo) return;
 
     setGuardando(true);
     try {
@@ -155,6 +165,7 @@ export default function InventarioPage() {
         usuario.id,
         tipoAjuste === 'ingreso' ? valor : -valor,
         motivo.trim(),
+        tipoAjuste === 'ingreso' ? comprobante.trim() : undefined,
       );
       setProductos((actuales) =>
         actuales.map((x) => (x._id === p._id ? { ...x, stockActual } : x)),
@@ -342,7 +353,7 @@ export default function InventarioPage() {
                               noValidate
                               onSubmit={(e) => void guardarAjuste(e, p)}
                             >
-                              <label className="campo-bloque">
+                              <label className="campo-bloque ajuste-stock__tipo">
                                 <span className="etiqueta">Tipo</span>
                                 <select
                                   value={tipoAjuste}
@@ -376,12 +387,28 @@ export default function InventarioPage() {
                                   <span className="error-campo">{erroresAjuste.cantidad}</span>
                                 )}
                               </div>
-
+                              {tipoAjuste === 'ingreso' && (
+                              <label className="campo-bloque">
+                                  <span className="etiqueta">Comprobante</span>
+                                  <input
+                                    className={erroresAjuste.comprobante ? 'campo--error' : undefined}
+                                    placeholder="FC A 0001-00001234"
+                                    value={comprobante}
+                                    onChange={(e) => {
+                                      setComprobante(e.target.value);
+                                      setErroresAjuste((a) => ({ ...a, comprobante: undefined }));
+                                    }}
+                                  />
+                                  {erroresAjuste.comprobante && (
+                                    <span className="error-campo">{erroresAjuste.comprobante}</span>
+                                  )}
+                              </label>
+                              )}
                               <label className="campo-bloque ajuste-stock__motivo">
                                 <span className="etiqueta">Motivo</span>
                                 <input
                                   className={erroresAjuste.motivo ? 'campo--error' : undefined}
-                                  placeholder="Por ejemplo: remito de compra 0001-0000123"
+                                  placeholder="Por ejemplo: compra a proveedor, rotura, recuento"
                                   value={motivo}
                                   onChange={(e) => {
                                     setMotivo(e.target.value);
@@ -394,6 +421,9 @@ export default function InventarioPage() {
                               </label>
 
                               <span className="acciones-fila ajuste-stock__acciones">
+                              <Link to={`/movimientos?producto=${p._id}`} className="boton-enlace">
+                                Movimientos
+                              </Link>
                                 <button type="submit" className="boton--primario" disabled={guardando}>
                                   {guardando ? 'Guardando…' : 'Guardar ajuste'}
                                 </button>

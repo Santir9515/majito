@@ -9,6 +9,7 @@ import RutaPorRol from './RutaPorRol';
 import RutaProtegida from './RutaProtegida';
 import PedidoDetallePage from '../pages/PedidoDetallePage';
 import InventarioPage from '../pages/InventarioPage';
+import MovimientosPage from '../pages/MovimientosPage';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -29,6 +30,14 @@ export const router = createBrowserRouter([
             element: (
               <RutaPorRol ruta="/inventario">
                 <InventarioPage />
+              </RutaPorRol>
+            ),
+          },
+          {
+            path: 'movimientos',
+            element: (
+              <RutaPorRol ruta="/movimientos">
+                <MovimientosPage />
               </RutaPorRol>
             ),
           },
