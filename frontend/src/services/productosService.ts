@@ -29,6 +29,18 @@ export function actualizarPrecios(
   });
 }
 
+// PATCH /productos/:id: activa o desactiva un producto (solo Administración).
+export function cambiarActivoProducto(
+  id: string,
+  usuarioId: string,
+  activo: boolean,
+): Promise<Producto> {
+  return pedirJSON<Producto>(`/productos/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ usuarioId, activo }),
+  });
+}
+
 
 // Fila de la planilla de Tango ya leída. Los valores se mandan tal como vienen:
 // el backend valida cada fila e informa el motivo de cada error.

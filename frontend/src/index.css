@@ -55,6 +55,16 @@ body {
   background: var(--color-fondo);
 }
 
+/* Oculta un elemento a la vista, pero lo deja disponible para lectores de pantalla */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* ===== 3. Layout ===== */
 .layout {
   display: flex;
@@ -448,6 +458,39 @@ tbody tr:hover {
   background: var(--color-relleno);
 }
 
+/* Fila con un formulario abierto debajo */
+.fila--seleccionada {
+  background: var(--color-superficie-suave);
+}
+
+.fila-ajuste,
+.fila-ajuste:hover {
+  background: var(--color-superficie-suave);
+}
+
+/* Formulario de ajuste de stock, dentro de una fila de la tabla */
+.layout__contenido form.ajuste-stock {
+  display: grid;
+  grid-template-columns: 14rem 11rem minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  max-width: none;
+  margin: 0;
+  padding: 4px 0;
+  white-space: normal;
+  background: transparent;
+  border: 0;
+}
+
+.ajuste-stock__acciones {
+  padding-bottom: 1px;
+}
+
+.ajuste-stock__error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 /* ===== 7. Componentes de página ===== */
 
 /* Encabezado: título, subtítulo y acción principal a la derecha */
@@ -615,7 +658,131 @@ tbody tr:hover {
   color: var(--color-texto-tenue);
 }
 
-/* ===== 8. Formularios de pedido (alta y reemplazo) ===== */
+/* Texto de ayuda debajo de un título */
+.texto-ayuda {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+}
+
+/* Indicador de pasos */
+.pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.pasos__paso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--color-texto-tenue);
+}
+
+.pasos__numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--color-relleno);
+  border-radius: 50%;
+}
+
+.pasos__paso--actual {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.pasos__paso--actual .pasos__numero {
+  color: #fff;
+  background: var(--color-primario);
+}
+
+.pasos__paso--hecho .pasos__numero {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+/* Selector de archivo con botón propio */
+.selector-archivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.boton-archivo {
+  position: relative;
+  padding: 8px 14px;
+  cursor: pointer;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.boton-archivo:hover {
+  background: var(--color-hover);
+}
+
+.boton-archivo:focus-within {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}
+
+.boton-archivo[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.selector-archivo__nombre {
+  font-size: 0.9rem;
+  color: var(--color-texto-suave);
+}
+
+.selector-archivo__lectura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-linea);
+}
+
+/* Aviso a lo ancho, con acciones a la derecha */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  border: 1px solid;
+  border-radius: var(--radio-tarjeta);
+}
+
+.banner--aviso {
+  color: #854d0e;
+  background: #fefce8;
+  border-color: #fde68a;
+}
+
+.banner--exito {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
 /* ===== 8. Formularios ===== */
 .layout__contenido .formulario {
   display: grid;
@@ -811,5 +978,9 @@ tbody tr:hover {
 
   .barra-filtros__contador {
     margin-left: 0;
+  }
+
+  .layout__contenido form.ajuste-stock {
+    grid-template-columns: 1fr;
   }
 }
