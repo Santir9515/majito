@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { EstadoPedido, Pedido } from '../types';
 import { listarPedidos } from '../services/pedidosService';
 import { ESTADOS_PEDIDO, NOMBRE_ESTADO } from '../utils/estadosPedido';
@@ -19,12 +19,20 @@ const formatoFecha = new Intl.DateTimeFormat('es-AR', {
   minute: '2-digit',
 });
 
+// Lee el filtro de estado de la URL (?estado=...); si no es un estado válido, muestra todos.
+function estadoDesdeUrl(valor: string | null): EstadoPedido | '' {
+  return ESTADOS_PEDIDO.includes(valor as EstadoPedido) ? (valor as EstadoPedido) : '';
+}
+
 export default function PedidosPage() {
   const { usuario } = useUsuarioActual();
   const puedeCrear = usuario.rol === 'vendedor' || usuario.rol === 'administracion';
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const [filtro, setFiltro] = useState<EstadoPedido | ''>('');
+  const [filtro, setFiltro] = useState<EstadoPedido | ''>(() =>
+    estadoDesdeUrl(searchParams.get('estado')),
+  );
   const [busqueda, setBusqueda] = useState('');
   const [pagina, setPagina] = useState(1);
   const [cargando, setCargando] = useState(true);
@@ -65,6 +73,8 @@ export default function PedidosPage() {
     setPagina(1);
     setCargando(true);
     setError(null);
+    // La URL acompaña al filtro, para que se mantenga al recargar o volver atrás.
+    setSearchParams(valor ? { estado: valor } : {}, { replace: true });
   }
 
   function alCrear() {

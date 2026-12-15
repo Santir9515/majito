@@ -21,6 +21,7 @@ Revisiones posteriores, todas sin renumerar:
 - 03/12/2026: se agregó RNF-10 (rendimiento del listado de pedidos y del catálogo).
 - 10/12/2026: se precisaron los roles de RF-05, RF-06 y RF-08 (el paso a "listo_para_facturar" es exclusivo de Depósito) y RF-04 pasó a incluir el alta de usuarios.
 - 15/12/2026: a partir de la exportación real de stock de Tango, se agregó RF-20 (unidades de medida: metros cuadrados y piezas) y se ampliaron RF-11 (aviso cuando un pedido supera el stock), RF-12 (importación masiva desde planilla, con simulación), RF-13 (ajustes manuales), RF-14 (comprobante obligatorio en los ingresos e historial consultable) y RF-18 (activación e inactivación de productos).
+- 15/12/2026: se agregó RF-21 (panel de resumen para Administración).
  
 ## 1. Requerimientos funcionales
  
@@ -59,6 +60,7 @@ Revisiones posteriores, todas sin renumerar:
 - **RF-14:** El sistema debe registrar cada movimiento de stock (producto, cantidad, tipo de movimiento — `migracion_inicial`, `descuento_facturacion`, `reintegro_anulacion` o `ajuste_manual` —, usuario que lo generó, ticket asociado cuando corresponda, comprobante, motivo y fecha), de forma que sea posible reconstruir la trazabilidad del stock de un producto. Todo ingreso de mercadería debe registrar el número de comprobante (factura o remito de compra). Administración debe poder consultar el historial completo, filtrado por producto, tipo y rango de fechas.
 - **RF-15:** Al pasar un ticket a "facturado", el sistema debe descontar el stock de cada ítem y registrar un movimiento `descuento_facturacion` por cada uno. Si el stock de algún ítem no alcanza, el sistema no debe facturar el ticket ni descontar ninguno, y debe informar qué producto no tiene stock suficiente. Los estados previos a "facturado" no modifican el stock (no hay reserva).
 - **RF-20:** El sistema debe registrar la unidad de medida de cada producto, tomada de Tango: metros cuadrados (m²) o piezas. Las cantidades de pedidos, cargas iniciales y ajustes admiten hasta 2 decimales en los productos en m² y solo números enteros en los productos en piezas, y el stock se redondea a 2 decimales en cada operación.
+- **RF-21:** El sistema debe ofrecer a Administración, como pantalla de inicio, un panel de resumen con los pedidos que esperan una acción suya (por revisar, listos para facturar, entregados sin cerrar y rechazados sin reemplazo), los pedidos en curso sin cambios hace más de 3 días, la situación del stock (sin stock, stock bajo, sin precio y valor al costo), la cantidad de pedidos facturados en el mes y los últimos movimientos de stock. Cada indicador debe llevar a la pantalla donde se resuelve.
  
  
 ## 2. Requerimientos no funcionales

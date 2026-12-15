@@ -14,8 +14,9 @@ export const ETIQUETA_ROL: Record<Rol, string> = {
 
 const TODOS: Rol[] = ['vendedor', 'deposito', 'administracion'];
 
-// Secciones de la navegación. Inventario, Importación y Usuarios son solo de Administración.
+// Secciones de la navegación. Resumen, Inventario, Movimientos, Importación y Usuarios son solo de Administración.
 export const SECCIONES: Seccion[] = [
+  { ruta: '/resumen', etiqueta: 'Resumen', roles: ['administracion'] },
   { ruta: '/pedidos', etiqueta: 'Pedidos', roles: TODOS },
   { ruta: '/catalogo', etiqueta: 'Catálogo', roles: TODOS },
   { ruta: '/inventario', etiqueta: 'Inventario', roles: ['administracion'] },

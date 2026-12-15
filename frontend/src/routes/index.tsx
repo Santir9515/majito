@@ -10,6 +10,8 @@ import RutaProtegida from './RutaProtegida';
 import PedidoDetallePage from '../pages/PedidoDetallePage';
 import InventarioPage from '../pages/InventarioPage';
 import MovimientosPage from '../pages/MovimientosPage';
+import ResumenPage from '../pages/ResumenPage';
+import Inicio from './Inicio';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -21,8 +23,16 @@ export const router = createBrowserRouter([
         path: '/',
         element: <MainLayout />,
         children: [
-          { index: true, element: <Navigate to="/pedidos" replace /> },
-            { path: 'pedidos/:id', element: <PedidoDetallePage /> },
+          { index: true, element: <Inicio /> },
+          {
+            path: 'resumen',
+            element: (
+              <RutaPorRol ruta="/resumen">
+                <ResumenPage />
+              </RutaPorRol>
+            ),
+          },
+          { path: 'pedidos/:id', element: <PedidoDetallePage /> },
           { path: 'pedidos', element: <PedidosPage /> },
           { path: 'catalogo', element: <CatalogoPage /> },
           {

@@ -1030,3 +1030,45 @@ tbody tr:hover {
     flex: 1 1 100%;
   }
 }
+
+/* ===== 11. Panel de resumen ===== */
+.resumen__tarjeta--accion {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.resumen__tarjeta--accion:hover { border-color: var(--color-primario); }
+.resumen__tarjeta--destacada { border-left: 3px solid var(--color-primario); }
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+.panel__titulo { font-size: 0.95rem; font-weight: 600; margin: 0 0 8px; }
+.panel__stock { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.panel__fila {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-borde, #e5e7eb);
+}
+
+.fila-enlace { cursor: pointer; }
+.fila-enlace:hover { background: var(--color-fondo-suave, #f9fafb); }
+
+.tarjeta-tabla__barra--titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tarjeta-tabla__barra--titulo > * { margin: 0; }
+
+@media (max-width: 768px) {
+  .panel { grid-template-columns: 1fr; }
+}

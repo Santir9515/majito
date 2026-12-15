@@ -38,6 +38,7 @@ Este documento se basa en las *Reglas de Negocio* vigentes (estados, roles, matr
 | CU-19 | Consultar pedido e historial | Todos (ver nota en sección 5) |
 | CU-20 | Importar catálogo y stock inicial desde Tango | Administración |
 | CU-21 | Consultar paneles de inventario y catálogo | Administración |
+| CU-22 | Consultar panel de resumen | Administración |
  
 ## 3. Detalle de casos de uso
  
@@ -176,6 +177,12 @@ Este documento se basa en las *Reglas de Negocio* vigentes (estados, roles, matr
 - **Flujo principal:** Administración abre el panel de inventario (stock, situación del stock, costo unitario y valor al costo) o el de catálogo (precio de venta, precio de costo y margen) → el sistema muestra los productos con esos datos, con búsqueda y filtros.
 - **Alternativo:** un producto sin precio cargado → el panel indica que no hay dato y permite filtrar los pendientes de precio.
 - **Regla:** el precio de costo es visible solo para Administración. Vendedor y Depósito consultan el catálogo y el stock con CU-14, sin ese dato. Los paneles son informativos: los descuentos se aplican en Tango al facturar.
+
+### CU-22 – Consultar panel de resumen
+- **Actor:** Administración.
+- **Flujo principal:** Administración inicia sesión → el sistema muestra el panel de resumen con sus pedidos pendientes por estado, los pedidos demorados (en curso y sin cambios hace más de 3 días), la situación del stock, los pedidos facturados en el mes y los últimos movimientos → Administración elige un indicador y el sistema abre la pantalla correspondiente (por ejemplo, Pedidos filtrado por estado, o el detalle de un pedido demorado).
+- **Regla:** el panel se actualiza solo cada 20 segundos. Vendedor y Depósito no lo ven: al iniciar sesión entran a Pedidos.
+- **Regla:** el panel no muestra montos de ventas, porque los precios finales y los descuentos se aplican en la facturación, fuera de Majito.
  
 ## 4. Historias de usuario
  
@@ -276,6 +283,12 @@ Como **administración** quiero importar la planilla de stock de Tango para arra
 - Antes de guardar, veo una simulación con lo que se va a crear, actualizar y rechazar, fila por fila.
 - Las filas con error no se importan, y el informe me dice por qué.
 - Si vuelvo a importar la planilla, se actualizan los datos pero el stock no se duplica.
+
+**HU-17 – Ver lo pendiente al entrar** (CU-22)
+Como **administración** quiero ver al iniciar sesión un resumen de lo que tengo pendiente para saber por dónde empezar sin revisar cada pantalla.
+- Veo cuántos pedidos esperan una acción mía, y cada número me lleva al listado filtrado.
+- Veo los pedidos que no avanzan hace más de 3 días.
+- Veo los productos sin stock, con stock bajo o sin precio.
  
 ## 5. Decisiones de diseño
  
