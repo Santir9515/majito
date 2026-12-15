@@ -34,6 +34,9 @@ export class MovimientoStock {
   @Prop()
   motivo?: string;
 
+  @Prop()
+  comprobante?: string;
+
   @Prop({ required: true, default: Date.now })
   fecha: Date;
 }
@@ -42,4 +45,6 @@ export const MovimientoStockSchema =
   SchemaFactory.createForClass(MovimientoStock);
 
 // Para listar rápido los movimientos de un producto, del más reciente al más antiguo
-MovimientoStockSchema.index({ productoId: 1, fecha: -1 });
+// Para el listado general, del más reciente al más antiguo
+MovimientoStockSchema.index({ fecha: -1 });
+

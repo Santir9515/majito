@@ -5,6 +5,8 @@ import {
   IsNumber,
   IsString,
   ValidateIf,
+  IsOptional,
+  MaxLength,
 } from 'class-validator';
 import { TipoMovimiento } from '../enums/tipo-movimiento.enum';
 
@@ -29,4 +31,10 @@ export class CrearMovimientoDto {
   @IsString()
   @IsNotEmpty()
   motivo?: string;
+
+    // Obligatorio en los ingresos de mercadería (se valida en el servicio)
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  comprobante?: string;
 }
