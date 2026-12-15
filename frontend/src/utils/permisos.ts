@@ -19,6 +19,7 @@ export const SECCIONES: Seccion[] = [
   { ruta: '/pedidos', etiqueta: 'Pedidos', roles: TODOS },
   { ruta: '/catalogo', etiqueta: 'Catálogo', roles: TODOS },
   { ruta: '/inventario', etiqueta: 'Inventario', roles: ['administracion'] },
+  { ruta: '/movimientos', etiqueta: 'Movimientos', roles: ['administracion'] },
   { ruta: '/importacion', etiqueta: 'Importación', roles: ['administracion'] },
   { ruta: '/usuarios', etiqueta: 'Usuarios', roles: ['administracion'] },
 ];

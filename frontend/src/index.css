@@ -470,10 +470,10 @@ tbody tr:hover {
 
 /* Formulario de ajuste de stock, dentro de una fila de la tabla */
 .layout__contenido form.ajuste-stock {
-  display: grid;
-  grid-template-columns: 14rem 11rem minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 12px;
-  align-items: end;
   max-width: none;
   margin: 0;
   padding: 4px 0;
@@ -482,13 +482,45 @@ tbody tr:hover {
   border: 0;
 }
 
-.ajuste-stock__acciones {
-  padding-bottom: 1px;
+.ajuste-stock > .campo-bloque {
+  flex: 0 0 11rem;
+}
+
+.ajuste-stock > .ajuste-stock__tipo {
+  flex-basis: 15rem;
+}
+
+.ajuste-stock > .ajuste-stock__motivo {
+  flex: 1 1 14rem;
 }
 
 .ajuste-stock__error {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   margin: 0;
+}
+
+/* Cantidad con signo en los movimientos */
+.cantidad-mov--positiva {
+  font-weight: 600;
+  color: #15803d;
+}
+
+.cantidad-mov--negativa {
+  font-weight: 600;
+  color: var(--color-peligro);
+}
+
+/* Celda que no se parte en dos líneas */
+.sin-corte {
+  white-space: nowrap;
+}
+
+/* Producto en dos líneas: código arriba, nombre abajo */
+.celda-producto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 
 /* ===== 7. Componentes de página ===== */
@@ -783,6 +815,20 @@ tbody tr:hover {
   border-color: #bbf7d0;
 }
 
+/* Filtro de fecha con su etiqueta */
+.filtro-fecha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+}
+
+/* Los desplegables de filtro no ocupan más de lo necesario */
+.barra-filtros select {
+  max-width: 260px;
+}
+
 /* ===== 8. Formularios ===== */
 .layout__contenido .formulario {
   display: grid;
@@ -980,7 +1026,7 @@ tbody tr:hover {
     margin-left: 0;
   }
 
-  .layout__contenido form.ajuste-stock {
-    grid-template-columns: 1fr;
+  .ajuste-stock > .campo-bloque {
+    flex: 1 1 100%;
   }
 }

@@ -20,6 +20,7 @@ import {
 } from '../productos/schemas/producto.schema';
 import { Unidad } from '../productos/enums/unidad.enum';
 import { redondear2, validarCantidad } from '../common/cantidades';
+import { FiltrarMovimientosDto } from './dto/filtrar-movimientos.dto';
 
 @Injectable()
 export class MovimientosStockService {
@@ -82,6 +83,14 @@ export class MovimientosStockService {
       throw new BadRequestException(`${producto.nombre}: ${errorCantidad}`);
     }
 
+    // Un ingreso de mercadería tiene que tener respaldo contable
+    const comprobante = dto.comprobante?.trim() || undefined;
+    if (dto.tipo === TipoMovimiento.AJUSTE_MANUAL && dto.cantidad > 0 && !comprobante) {
+      throw new BadRequestException(
+        'Un ingreso de mercadería necesita el número de comprobante',
+      );
+    }
+
     if (dto.tipo === TipoMovimiento.MIGRACION_INICIAL) {
       if (dto.cantidad < 0) {
         throw new BadRequestException(
@@ -115,6 +124,7 @@ export class MovimientosStockService {
         usuarioId: usuario._id,
         motivo: dto.motivo,
         fecha: new Date(),
+        comprobante,
       }).save();
       return { movimiento, stockActual: actualizado.stockActual };
     } catch (error) {
@@ -144,6 +154,48 @@ export class MovimientosStockService {
       .find({ productoId: producto._id })
       .sort({ fecha: -1 })
       .exec();
+  }
+
+    // Listado general de movimientos, con filtros y paginado (RF-14). Solo Administración.
+  // Devuelve el código y el nombre del producto y el nombre del usuario, no solo sus ids.
+  async listar(dto: FiltrarMovimientosDto) {
+    const usuario = await this.userModel.findById(dto.usuarioId);
+    if (!usuario || !usuario.activo) {
+      throw new ForbiddenException('Usuario inexistente o inactivo');
+    }
+    if (!ROLES_MOVIMIENTO_MANUAL.includes(usuario.rol)) {
+      throw new ForbiddenException(
+        `El rol "${usuario.rol}" no puede ver movimientos de stock`,
+      );
+    }
+
+    const filtro: Record<string, unknown> = {};
+    if (dto.productoId) filtro.productoId = new Types.ObjectId(dto.productoId);
+    if (dto.tipo) filtro.tipo = dto.tipo;
+    if (dto.desde || dto.hasta) {
+      const rango: Record<string, Date> = {};
+      if (dto.desde) rango.$gte = new Date(dto.desde);
+      if (dto.hasta) rango.$lte = new Date(dto.hasta);
+      filtro.fecha = rango;
+    }
+
+    const porPagina = Math.min(Math.max(Number(dto.porPagina) || 20, 1), 100);
+    const pagina = Math.max(Number(dto.pagina) || 1, 1);
+
+    const [total, movimientos] = await Promise.all([
+      this.movimientoModel.countDocuments(filtro),
+      this.movimientoModel
+        .find(filtro)
+        .sort({ fecha: -1, _id: -1 })
+        .skip((pagina - 1) * porPagina)
+        .limit(porPagina)
+        .populate('productoId', 'codigo nombre unidad')
+        .populate('usuarioId', 'nombre')
+        .lean()
+        .exec(),
+    ]);
+
+    return { total, pagina, porPagina, movimientos };
   }
 
   // Aplica el stock de todos los ítems de un ticket (descuento al facturar o reintegro al anular).
