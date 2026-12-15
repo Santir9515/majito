@@ -1,3 +1,47 @@
+/* =========================================================================
+   Majito — estilos globales
+   Orden: 1. Variables · 2. Base · 3. Layout · 4. Botones · 5. Campos y
+   formularios · 6. Tablas · 7. Componentes de página · 8. Formularios de
+   pedido · 9. Etiquetas de estado · 10. Pantallas chicas
+   ========================================================================= */
+
+/* ===== 1. Variables ===== */
+:root {
+  /* Marca y acciones */
+  --color-primario: #c84a09;
+  --color-primario-oscuro: #a63c07;
+  --color-peligro: #c92a2a;
+  --color-peligro-oscuro: #a61e1e;
+  --color-aviso: #8a5a00;
+
+  /* Textos */
+  --color-texto: #1f2933;
+  --color-texto-secundario: #3e4c59;
+  --color-texto-suave: #52606d;
+  --color-texto-tenue: #7b8794;
+  --color-icono: #9aa5b1;
+
+  /* Superficies y líneas */
+  --color-fondo: #f5f6f8;
+  --color-superficie: #fff;
+  --color-superficie-suave: #f9fafb;
+  --color-relleno: #eef0f3;
+  --color-hover: #f0f2f5;
+  --color-linea: #e4e7eb;
+  --color-borde: #cbd2d9;
+
+  /* Menú lateral */
+  --color-lateral: #1f2933;
+  --color-lateral-hover: #323f4b;
+  --color-lateral-activo: #3e4c59;
+  --color-lateral-texto: #cbd2d9;
+
+  /* Formas */
+  --radio: 6px;
+  --radio-tarjeta: 10px;
+}
+
+/* ===== 2. Base ===== */
 *,
 *::before,
 *::after {
@@ -7,25 +51,25 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #1f2933;
-  background: #f5f6f8;
+  color: var(--color-texto);
+  background: var(--color-fondo);
 }
 
-/* Layout principal */
+/* ===== 3. Layout ===== */
 .layout {
   display: flex;
   min-height: 100vh;
 }
 
 .layout__lateral {
-  width: 220px;
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 24px;
+  width: 220px;
   padding: 20px 16px;
-  background: #1f2933;
   color: #fff;
+  background: var(--color-lateral);
 }
 
 .layout__marca {
@@ -41,46 +85,44 @@ body {
 
 .layout__enlace {
   padding: 10px 12px;
-  border-radius: 6px;
-  color: #cbd2d9;
+  color: var(--color-lateral-texto);
   text-decoration: none;
+  border-radius: var(--radio);
 }
 
 .layout__enlace:hover {
-  background: #323f4b;
+  background: var(--color-lateral-hover);
 }
 
 .layout__enlace--activo {
-  background: #3e4c59;
   color: #fff;
+  background: var(--color-lateral-activo);
 }
 
 .layout__usuario {
-  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-top: auto;
   font-size: 0.8rem;
-  color: #9aa5b1;
+  color: var(--color-icono);
 }
 
-.layout__usuario select {
-  padding: 6px;
-  border-radius: 4px;
+/* "Cerrar sesión" en el menú lateral */
+.layout__usuario button {
+  color: #fff;
+  background: var(--color-lateral-hover);
+  border-color: var(--color-lateral-activo);
+}
+
+.layout__usuario button:hover:not(:disabled) {
+  background: var(--color-lateral-activo);
 }
 
 .layout__contenido {
   flex: 1;
+  min-width: 0; /* deja que el contenido se achique en vez de desbordar */
   padding: 24px;
-}
-
-/* ===== Estilos generales de contenido ===== */
-:root {
-  --color-primario: #c84a09;
-  --color-primario-oscuro: #a63c07;
-  --color-peligro: #c92a2a;
-  --color-peligro-oscuro: #a61e1e;
-  --color-borde: #cbd2d9;
 }
 
 .layout__contenido h2 {
@@ -95,81 +137,27 @@ body {
   color: var(--color-primario-oscuro);
 }
 
-/* Tablas */
-table {
-  width: 100%;
-  margin: 8px 0 24px;
-  border-collapse: collapse;
-  background: #fff;
-  border: 1px solid var(--color-borde);
-}
-
-th,
-td {
-  padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1px solid #e4e7eb;
-}
-
-th {
-  background: #e4e7eb;
-  color: #3e4c59;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-tbody tr:hover {
-  background: #f5f6f8;
-}
-
-/* Formularios y campos */
-input,
-select {
-  font: inherit;
-  padding: 7px 10px;
-  border: 1px solid var(--color-borde);
-  border-radius: 6px;
-  background: #fff;
-}
-
-input:focus,
-select:focus,
-button:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 1px;
-}
-
-.layout__contenido form {
-  max-width: 560px;
-  margin: 16px 0;
-  padding: 16px;
-  background: #fff;
-  border: 1px solid var(--color-borde);
-  border-radius: 8px;
-}
-
-/* Botones */
+/* ===== 4. Botones ===== */
 button {
-  font: inherit;
   padding: 8px 14px;
-  color: #1f2933;
-  background: #fff;
-  border: 1px solid var(--color-borde);
-  border-radius: 6px;
+  font: inherit;
+  color: var(--color-texto);
   cursor: pointer;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
 }
 
 button:hover:not(:disabled) {
-  background: #f0f2f5;
+  background: var(--color-hover);
 }
 
 button:disabled {
-  opacity: 0.6;
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
-/* Botón de acción principal (naranja) */
+/* Acción principal (naranja) */
 .boton--primario {
   color: #fff;
   background: var(--color-primario);
@@ -180,7 +168,7 @@ button:disabled {
   background: var(--color-primario-oscuro);
 }
 
-/* Botón de acción destructiva (rojo) */
+/* Acción destructiva (rojo) */
 .boton--peligro {
   color: #fff;
   background: var(--color-peligro);
@@ -191,15 +179,87 @@ button:disabled {
   background: var(--color-peligro-oscuro);
 }
 
-/* Aviso informativo debajo de un campo (no bloquea la acción) */
-.aviso {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.85rem;
-  color: #8a5a00;
+/* Acción secundaria de agregar (borde punteado) */
+.boton--agregar {
+  justify-self: start;
+  border-style: dashed;
 }
 
+/* Enlace con aspecto de botón (por ejemplo, "Ver detalle") */
+.layout__contenido a.boton-enlace {
+  display: inline-block;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  color: var(--color-texto);
+  text-decoration: none;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
 
+.layout__contenido a.boton-enlace:hover {
+  background: var(--color-hover);
+}
+
+/* ===== 5. Campos y formularios ===== */
+input,
+select,
+textarea {
+  max-width: 100%;
+  padding: 7px 10px;
+  font: inherit;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}
+
+/* Formulario genérico dentro del contenido, presentado como tarjeta */
+.layout__contenido form {
+  max-width: 560px;
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+}
+
+/* Campo con su etiqueta arriba */
+.campo-bloque {
+  display: grid;
+  gap: 6px;
+}
+
+.campo-bloque input,
+.campo-bloque select,
+.campo-bloque textarea {
+  width: 100%;
+}
+
+.etiqueta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}
+
+.etiqueta__opcional {
+  font-weight: 400;
+  color: var(--color-texto-tenue);
+}
+
+/* Mensajes debajo de un campo */
 .error-campo {
   display: block;
   margin-top: 4px;
@@ -208,41 +268,334 @@ button:disabled {
   color: var(--color-peligro);
 }
 
+.aviso {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--color-aviso);
+}
+
 input.campo--error,
-select.campo--error {
+select.campo--error,
+textarea.campo--error {
   border-color: var(--color-peligro);
 }
 
-/* "Cerrar sesión" en el menú lateral */
-.layout__usuario button {
-  color: #fff;
-  background: #323f4b;
-  border-color: #3e4c59;
+/* ===== 6. Tablas ===== */
+table {
+  width: 100%;
+  margin: 8px 0 24px;
+  border-collapse: collapse;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
 }
 
-.layout__usuario button:hover:not(:disabled) {
-  background: #3e4c59;
+th,
+td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-linea);
 }
 
-/* ===== Vista en pantallas chicas (RNF-01) ===== */
-.layout__contenido {
-  min-width: 0; /* deja que el contenido se achique en vez de desbordar */
+th {
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  background: var(--color-superficie-suave);
 }
 
-input,
-select {
-  max-width: 100%;
+tbody tr:hover {
+  background: var(--color-fondo);
 }
 
+/* Tabla dentro de una tarjeta, con su pie */
+.tarjeta-tabla {
+  overflow: hidden;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.tarjeta-tabla table {
+  margin: 0;
+  border: 0;
+}
+
+.tarjeta-tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tarjeta-tabla__vacia {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--color-texto-tenue);
+}
+
+.columna-acciones {
+  text-align: right;
+}
+
+.pie-tabla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+  border-top: 1px solid var(--color-linea);
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.paginacion button {
+  padding: 4px 10px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.paginacion button[aria-current='page'] {
+  font-weight: 600;
+  background: var(--color-relleno);
+}
+
+/* ===== 7. Componentes de página ===== */
+
+/* Encabezado: título, subtítulo y acción principal a la derecha */
+.encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.layout__contenido .encabezado-pagina h2 {
+  margin: 0;
+}
+
+.encabezado-pagina__subtitulo {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-texto-tenue);
+}
+
+/* Enlace para volver a la pantalla anterior */
+.layout__contenido a.enlace-volver {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+/* Barra de búsqueda y filtros */
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.buscador {
+  position: relative;
+  flex: 0 1 280px;
+}
+
+.buscador svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  color: var(--color-icono);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.buscador input {
+  width: 100%;
+  padding-left: 34px;
+}
+
+.barra-filtros__contador {
+  margin-left: auto;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+}
+
+/* Tarjeta genérica con contenido (datos, acciones, secciones) */
+.tarjeta {
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.layout__contenido .tarjeta h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+/* Lista de datos: etiqueta arriba, valor abajo, en columnas que se acomodan */
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+}
+
+.datos dt {
+  margin-bottom: 2px;
+  font-size: 0.8rem;
+  color: var(--color-texto-tenue);
+}
+
+.datos dd {
+  margin: 0;
+}
+
+.datos__ancho {
+  grid-column: 1 / -1;
+}
+
+/* Cliente con sus iniciales */
+.celda-cliente {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+  background: var(--color-relleno);
+  border-radius: 50%;
+}
+
+/* ===== 8. Formularios de pedido (alta y reemplazo) ===== */
+.layout__contenido .formulario {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+}
+
+.layout__contenido .formulario h3 {
+  margin: 0;
+}
+
+/* Ítems: producto | cantidad con unidad | quitar */
+.items {
+  display: grid;
+  gap: 10px;
+}
+
+.items__encabezado,
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem 2.5rem;
+  gap: 8px;
+  align-items: start;
+}
+
+.items__encabezado {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}
+
+.item select {
+  width: 100%;
+}
+
+.item__aviso {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.item__quitar {
+  width: 100%;
+  padding: 7px 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.cantidad {
+  display: flex;
+}
+
+.cantidad input {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.cantidad__unidad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-left: 0;
+  border-radius: 0 var(--radio) var(--radio) 0;
+}
+
+.formulario__acciones {
+  display: flex;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-linea);
+}
+
+/* ===== 9. Etiquetas de estado del pedido ===== */
+.estado {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.estado--creado { color: #1d4ed8; background: #e0ecff; }
+.estado--en_revision { color: #6d28d9; background: #ede9fe; }
+.estado--en_preparacion { color: #c2410c; background: #ffedd5; }
+.estado--listo_para_facturar { color: #a16207; background: #fef3c7; }
+.estado--facturado { color: #15803d; background: #dcfce7; }
+.estado--entregado { color: #0f766e; background: #ccfbf1; }
+.estado--cerrado { color: #374151; background: #e5e7eb; }
+.estado--anulado { color: #6b7280; background: #f1f3f5; }
+.estado--rechazado { color: #b91c1c; background: #fee2e2; }
+
+/* ===== 10. Pantallas chicas (RNF-01) ===== */
 @media (max-width: 768px) {
   /* El menú lateral pasa a ser una barra arriba */
   .layout {
     flex-direction: column;
-  }
-
-  .layout__enlace {
-    padding: 8px 10px;
-    font-size: 0.9rem;
   }
 
   .layout__lateral {
@@ -252,16 +605,19 @@ select {
   }
 
   .layout__nav {
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
+  }
+
+  .layout__enlace {
+    padding: 8px 10px;
+    font-size: 0.9rem;
   }
 
   .layout__usuario {
-    margin-top: 0;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     align-items: center;
     gap: 8px 16px;
+    margin-top: 0;
   }
 
   .layout__usuario p {
@@ -289,6 +645,7 @@ select {
     width: 100%;
   }
 
+  /* Ítems de pedido: el producto ocupa toda la fila */
   .items__encabezado {
     display: none;
   }
@@ -301,7 +658,7 @@ select {
     grid-column: 1 / -1;
   }
 
-
+  /* Búsqueda a todo el ancho */
   .buscador {
     flex-basis: 100%;
   }
@@ -309,280 +666,4 @@ select {
   .barra-filtros__contador {
     margin-left: 0;
   }
-}
-
-/* ===== Formularios de pedido (alta y reemplazo) ===== */
-.layout__contenido .formulario {
-  display: grid;
-  gap: 18px;
-  max-width: 720px;
-}
-
-.layout__contenido .formulario h3 {
-  margin: 0;
-}
-
-.campo-bloque {
-  display: grid;
-  gap: 6px;
-}
-
-.etiqueta,
-.items__encabezado {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #3e4c59;
-}
-
-.etiqueta__opcional {
-  font-weight: 400;
-  color: #7b8794;
-}
-
-.campo-bloque input,
-.campo-bloque textarea,
-.item select {
-  width: 100%;
-}
-
-.campo-bloque textarea {
-  font: inherit;
-  padding: 7px 10px;
-  border: 1px solid var(--color-borde);
-  border-radius: 6px;
-  resize: vertical;
-}
-
-/* Ítems: producto | cantidad con unidad | quitar */
-.items {
-  display: grid;
-  gap: 10px;
-}
-
-.items__encabezado,
-.item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 10rem 2.5rem;
-  gap: 8px;
-  align-items: start;
-}
-
-.item__aviso {
-  grid-column: 1 / -1;
-  margin-top: 0;
-}
-
-.cantidad {
-  display: flex;
-}
-
-.cantidad input {
-  width: 100%;
-  min-width: 0;
-  text-align: right;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.cantidad__unidad {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 3.5rem;
-  padding: 0 8px;
-  font-size: 0.85rem;
-  color: #52606d;
-  background: #f5f6f8;
-  border: 1px solid var(--color-borde);
-  border-left: 0;
-  border-radius: 0 6px 6px 0;
-}
-
-.item__quitar {
-  width: 100%;
-  padding: 7px 0;
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-.boton--agregar {
-  justify-self: start;
-  border-style: dashed;
-}
-
-.formulario__acciones {
-  display: flex;
-  gap: 8px;
-  padding-top: 14px;
-  border-top: 1px solid #e4e7eb;
-}
-
-/* ===== Listado de pedidos ===== */
-.encabezado-pagina {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.layout__contenido .encabezado-pagina h2 {
-  margin: 0;
-}
-
-.encabezado-pagina__subtitulo {
-  margin: 4px 0 0;
-  font-size: 0.9rem;
-  color: #7b8794;
-}
-
-.barra-filtros {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-
-.buscador {
-  position: relative;
-  flex: 0 1 280px;
-}
-
-.buscador svg {
-  position: absolute;
-  top: 50%;
-  left: 10px;
-  transform: translateY(-50%);
-  color: #9aa5b1;
-  pointer-events: none;
-}
-
-.buscador input {
-  width: 100%;
-  padding-left: 34px;
-}
-
-.barra-filtros__contador {
-  margin-left: auto;
-  padding: 4px 12px;
-  font-size: 0.8rem;
-  color: #52606d;
-  background: #fff;
-  border: 1px solid var(--color-borde);
-  border-radius: 999px;
-}
-
-/* Tabla dentro de una tarjeta */
-.tarjeta-tabla {
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--color-borde);
-  border-radius: 10px;
-}
-
-.tarjeta-tabla table {
-  margin: 0;
-  border: 0;
-}
-
-.tarjeta-tabla th {
-  background: #f9fafb;
-}
-
-.tarjeta-tabla__vacia {
-  margin: 0;
-  padding: 24px 16px;
-  color: #7b8794;
-}
-
-.celda-cliente {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-}
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #3e4c59;
-  background: #eef0f3;
-  border-radius: 50%;
-}
-
-.columna-acciones {
-  text-align: right;
-}
-
-.layout__contenido a.boton-enlace {
-  display: inline-block;
-  padding: 5px 12px;
-  font-size: 0.85rem;
-  color: #1f2933;
-  text-decoration: none;
-  background: #fff;
-  border: 1px solid var(--color-borde);
-  border-radius: 6px;
-}
-
-.layout__contenido a.boton-enlace:hover {
-  background: #f0f2f5;
-}
-
-/* Etiquetas de estado */
-.estado {
-  display: inline-block;
-  padding: 3px 10px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  white-space: nowrap;
-  border-radius: 999px;
-}
-
-.estado--creado { color: #1d4ed8; background: #e0ecff; }
-.estado--en_revision { color: #6d28d9; background: #ede9fe; }
-.estado--en_preparacion { color: #c2410c; background: #ffedd5; }
-.estado--listo_para_facturar { color: #a16207; background: #fef3c7; }
-.estado--facturado { color: #15803d; background: #dcfce7; }
-.estado--entregado { color: #0f766e; background: #ccfbf1; }
-.estado--cerrado { color: #374151; background: #e5e7eb; }
-.estado--anulado { color: #6b7280; background: #f1f3f5; }
-.estado--rechazado { color: #b91c1c; background: #fee2e2; }
-
-/* Pie con paginación */
-.pie-tabla {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 16px;
-  font-size: 0.85rem;
-  color: #52606d;
-  border-top: 1px solid #e4e7eb;
-}
-
-.paginacion {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.paginacion button {
-  padding: 4px 10px;
-  background: transparent;
-  border-color: transparent;
-}
-
-.paginacion button[aria-current='page'] {
-  font-weight: 600;
-  background: #eef0f3;
 }
