@@ -8,6 +8,7 @@ import { TicketsModule } from './tickets/tickets.module';
 import { ProductosModule } from './productos/productos.module';
 import { MovimientosStockModule } from './movimientos-stock/movimientos-stock.module';
 import { AuthModule } from './auth/auth.module'
+import { ResumenModule } from './resumen/resumen.module'
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { AuthModule } from './auth/auth.module'
     TicketsModule,
     ProductosModule,
     MovimientosStockModule,
-    AuthModule
+    AuthModule,
+    ResumenModule
   ],
   controllers: [AppController],
   providers: [AppService],
