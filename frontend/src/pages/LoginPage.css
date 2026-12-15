@@ -1,16 +1,24 @@
+/* Pantalla de inicio de sesión. Usa las variables y los estilos de campos y
+   botones de index.css; acá solo va lo propio de esta pantalla. */
+
 .login {
-  min-height: 100vh;
   display: grid;
   place-items: center;
+  min-height: 100vh;
   padding: 24px;
 }
 
 .login__tarjeta {
-  width: 100%;
-  max-width: 380px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 24px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: 0 4px 16px rgba(31, 41, 51, 0.06);
 }
 
 .login__marca {
@@ -21,51 +29,38 @@
 .login__formulario {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .login__campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
   text-align: left;
 }
 
-.login__campo input,
-.login__boton {
-  padding: 8px 10px;
-  font: inherit;
-  border: 1px solid rgba(128, 128, 128, 0.5);
-  border-radius: 6px;
+.login__campo input {
+  width: 100%;
+  font-weight: 400;
 }
 
 .login__boton {
-  cursor: pointer;
-}
-
-.login__boton:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+  width: 100%;
+  padding: 10px 14px;
 }
 
 .login__error {
   margin: 0;
-  color: #d33;
-}
-
-.login__ayuda {
   font-size: 0.85rem;
-  opacity: 0.8;
-  border-top: 1px solid rgba(128, 128, 128, 0.4);
-  padding-top: 12px;
-  text-align: left;
+  color: var(--color-peligro);
 }
 
-.login__ayuda p {
-  margin: 0 0 4px;
-}
-
-.login__ayuda ul {
-  margin: 0;
-  padding-left: 18px;
+.login__subtitulo {
+  margin: -12px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-texto-tenue);
+  text-align: center;
 }

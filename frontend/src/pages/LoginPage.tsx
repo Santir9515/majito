@@ -34,6 +34,7 @@ export default function LoginPage() {
     <main className="login">
       <div className="login__tarjeta">
         <h1 className="login__marca">Majito</h1>
+        <p className="login__subtitulo">Gestión de pedidos · Cerámica Maja</p>
 
         <form className="login__formulario" onSubmit={manejarEnvio}>
           <div className="login__campo">
