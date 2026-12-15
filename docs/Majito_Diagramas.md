@@ -353,8 +353,8 @@ flowchart LR
             CU15(["CU-15 Ver movimientos de stock"])
             CU16(["CU-16 Ajustar stock manualmente"])
             CU17(["CU-17 Gestionar usuarios"])
-            CU18(["CU-18 Gestionar precios de catálogo"])
-            CU20(["CU-20 Cargar stock inicial"])
+            CU18(["CU-18 Gestionar precios y estado de los productos"])
+            CU20(["CU-20 Importar catálogo y stock inicial desde Tango"])
             CU21(["CU-21 Consultar paneles de inventario y catálogo"])
         end
     end
