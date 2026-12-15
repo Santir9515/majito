@@ -300,6 +300,15 @@ select {
   .item__producto {
     grid-column: 1 / -1;
   }
+
+
+  .buscador {
+    flex-basis: 100%;
+  }
+
+  .barra-filtros__contador {
+    margin-left: 0;
+  }
 }
 
 /* ===== Formularios de pedido (alta y reemplazo) ===== */
@@ -406,4 +415,174 @@ select {
   gap: 8px;
   padding-top: 14px;
   border-top: 1px solid #e4e7eb;
+}
+
+/* ===== Listado de pedidos ===== */
+.encabezado-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.layout__contenido .encabezado-pagina h2 {
+  margin: 0;
+}
+
+.encabezado-pagina__subtitulo {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: #7b8794;
+}
+
+.barra-filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.buscador {
+  position: relative;
+  flex: 0 1 280px;
+}
+
+.buscador svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: #9aa5b1;
+  pointer-events: none;
+}
+
+.buscador input {
+  width: 100%;
+  padding-left: 34px;
+}
+
+.barra-filtros__contador {
+  margin-left: auto;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  color: #52606d;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+}
+
+/* Tabla dentro de una tarjeta */
+.tarjeta-tabla {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+}
+
+.tarjeta-tabla table {
+  margin: 0;
+  border: 0;
+}
+
+.tarjeta-tabla th {
+  background: #f9fafb;
+}
+
+.tarjeta-tabla__vacia {
+  margin: 0;
+  padding: 24px 16px;
+  color: #7b8794;
+}
+
+.celda-cliente {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #3e4c59;
+  background: #eef0f3;
+  border-radius: 50%;
+}
+
+.columna-acciones {
+  text-align: right;
+}
+
+.layout__contenido a.boton-enlace {
+  display: inline-block;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  color: #1f2933;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+}
+
+.layout__contenido a.boton-enlace:hover {
+  background: #f0f2f5;
+}
+
+/* Etiquetas de estado */
+.estado {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.estado--creado { color: #1d4ed8; background: #e0ecff; }
+.estado--en_revision { color: #6d28d9; background: #ede9fe; }
+.estado--en_preparacion { color: #c2410c; background: #ffedd5; }
+.estado--listo_para_facturar { color: #a16207; background: #fef3c7; }
+.estado--facturado { color: #15803d; background: #dcfce7; }
+.estado--entregado { color: #0f766e; background: #ccfbf1; }
+.estado--cerrado { color: #374151; background: #e5e7eb; }
+.estado--anulado { color: #6b7280; background: #f1f3f5; }
+.estado--rechazado { color: #b91c1c; background: #fee2e2; }
+
+/* Pie con paginación */
+.pie-tabla {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  color: #52606d;
+  border-top: 1px solid #e4e7eb;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.paginacion button {
+  padding: 4px 10px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.paginacion button[aria-current='page'] {
+  font-weight: 600;
+  background: #eef0f3;
 }
