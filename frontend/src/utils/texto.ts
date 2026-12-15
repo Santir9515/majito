@@ -8,3 +8,11 @@ export function normalizar(texto: string): string {
 export function entradaImporteValida(texto: string): boolean {
   return /^\d*([.,]\d{0,2})?$/.test(texto);
 }
+
+// Iniciales de la primera y la última palabra: "Prueba unidades" → "PU", "Majito numero 1" → "M1".
+export function iniciales(nombre: string): string {
+  const palabras = nombre.trim().split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return '?';
+  const ultima = palabras.length > 1 ? palabras[palabras.length - 1][0] : '';
+  return (palabras[0][0] + ultima).toUpperCase();
+}
