@@ -33,6 +33,7 @@ El sistema se desarrolla como una **aplicación web responsiva**, accesible desd
 - **Administración:** PC de escritorio en oficina.
 - **Vendedor viajante:** tablet provista por la empresa, durante la visita al cliente.
 - **Depósito:** tablet o celular, durante la preparación del pedido en el depósito.
+- **Resumen** (Administración): pantalla de inicio con los pedidos pendientes, los demorados, la situación del stock y los últimos movimientos.
 
 Se optó por una única aplicación web adaptable (responsive) en lugar de aplicaciones nativas independientes, dado que ningún rol requiere funcionalidades exclusivas de dispositivo (cámara, GPS, notificaciones push), y este enfoque permite mantener un solo código base para los tres contextos de uso, dentro del tiempo disponible para el proyecto.
 

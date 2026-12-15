@@ -135,6 +135,7 @@ Notas:
 | `POST /users` | Crea un usuario (CU-17) | Body: `nombre`, `email`, `password` (mínimo 6 caracteres), `rol` |
 | `GET /users` | Lista los usuarios | — |
 | `GET /users/:id` | Devuelve un usuario | — |
+| `GET /resumen` | Panel de inicio de Administración (RF-21, CU-22) | Query: `usuarioId` (debe ser Administración activo; si no, `403`) |
 | `PATCH /users/:id` | Modifica los datos de un usuario o lo reactiva | Body: cualquiera de los campos del alta, o `activo` |
 | `DELETE /users/:id` | Inactiva un usuario (`activo = false`); no lo elimina (RF-04) | — |
  
@@ -143,6 +144,8 @@ La contraseña se guarda con hash (bcrypt) y nunca se devuelve en las respuestas
  
 Limitación conocida: estas rutas todavía no exigen un usuario de Administración. El frontend solo
 muestra el panel de Usuarios a ese rol, pero la API acepta pedidos de cualquiera.
+
+Respuesta: `pedidos` (`porRevisar`, `listosParaFacturar`, `entregadosSinCerrar`, `rechazadosSinReemplazo`, `facturadosDelMes`), `demorados` (`dias`, `total` y los 5 `pedidos` más antiguos con `cliente`, `estado` y `updatedAt`), `stock` (`productosActivos`, `sinStock`, `stockBajo`, `sinPrecio`, `valorAlCosto`) y `ultimosMovimientos` (los 5 más recientes, con producto y usuario). El stock bajo usa el mismo umbral que el Inventario: hasta 10 m² o 20 piezas.
  
 ### 5.1 Inicio de sesión
  

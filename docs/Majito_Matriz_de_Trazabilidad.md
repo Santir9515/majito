@@ -36,6 +36,7 @@ El estado considera el sistema completo: backend y frontend, ambos desplegados. 
 | RF-18 Precios y activación de productos (solo Administración) | CU-18 | `POST /productos`, `PATCH /productos/:id` | Hecho | Administración edita los precios desde el Catálogo y activa o inactiva productos desde el Inventario. Un producto inactivo no aparece al cargar pedidos. El alta individual de productos es solo por API; los productos se cargan con la importación (RF-12). |
 | RF-19 Paneles de inventario y de catálogo con precio de costo (Administración) | CU-21 | `GET /productos`, `GET /productos/:id` | Hecho | El backend devuelve el costo solo a Administración. El Catálogo muestra precio de lista, costo y margen, y marca los productos sin precio. El Inventario muestra stock, situación (sin stock, bajo o normal), costo y valor al costo. |
 | RF-20 Unidades de medida (m² y piezas) | CU-02, CU-12, CU-14, CU-16, CU-20 | `productos.unidad`, validación en `tickets` y `movimientos-stock` | Hecho | La unidad se importa de Tango. Backend y frontend validan hasta 2 decimales en m² y enteros en piezas. El stock se redondea a 2 decimales en una actualización atómica. Todas las pantallas muestran cada cantidad con su unidad. |
+| RF-21 Panel de resumen para Administración | CU-22 | `GET /resumen` | Hecho | Pantalla de inicio de Administración. Los conteos se calculan en la base, sin traer todos los documentos. Cada indicador lleva a Pedidos filtrado por estado, al detalle del pedido, al Inventario, al Catálogo o a Movimientos. |
  
 ## 2. Requerimientos no funcionales
  

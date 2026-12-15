@@ -59,8 +59,8 @@ Este listado de módulos, junto con el esquema de base de datos, corresponde a l
 - Base para la futura extensión "Manejo de Devoluciones" (pedidos ya entregados) — fuera de alcance de esta entrega
 ### 3.6 Módulo de Reportes/Consulta Histórica
  
-Fuera de alcance de esta entrega. El foco de esta versión es la gestión operativa de tickets, no la analítica. Queda documentado como mejora futura para el informe final.
- 
+Fuera de alcance en su parte analítica (reportes de ventas e históricos). Se implementó un panel de resumen operativo para Administración: pedidos pendientes por estado, pedidos demorados, situación del stock, facturados del mes y últimos movimientos. 
+
 ## 4. Capacidades transversales
  
 ### 4.1 Historial
