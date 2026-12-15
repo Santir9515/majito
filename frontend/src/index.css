@@ -208,6 +208,39 @@ button:disabled {
   background: var(--color-hover);
 }
 
+/* Botón compacto, para acciones dentro de una tabla */
+.boton--chico {
+  padding: 5px 12px;
+  font-size: 0.85rem;
+}
+
+/* Botones de una fila de tabla, siempre uno al lado del otro */
+.acciones-fila {
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Filtro que se activa y desactiva */
+.filtro-chip {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  color: #a16207;
+  background: #fef3c7;
+  border-color: #fde68a;
+  border-radius: 999px;
+}
+
+.filtro-chip:hover:not(:disabled) {
+  background: #fde68a;
+}
+
+.filtro-chip[aria-pressed='true'] {
+  color: #fff;
+  background: #a16207;
+  border-color: #a16207;
+}
+
 /* ===== 5. Campos y formularios ===== */
 input,
 select,
@@ -337,6 +370,33 @@ tbody tr:hover {
   margin: 0;
   padding: 24px 16px;
   color: var(--color-texto-tenue);
+}
+
+/* Barra de filtros dentro de la tarjeta */
+.tarjeta-tabla__barra {
+  margin: 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-linea);
+}
+
+/* Código de producto */
+.codigo {
+  padding: 2px 6px;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.8rem;
+  background: var(--color-superficie-suave);
+  border: 1px solid var(--color-linea);
+  border-radius: 4px;
+}
+
+/* Etiqueta neutra (por ejemplo, la unidad) */
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  color: var(--color-texto-suave);
+  background: var(--color-relleno);
+  border-radius: 4px;
 }
 
 .columna-acciones {
@@ -604,6 +664,10 @@ tbody tr:hover {
 .estado--cerrado { color: #1f2937; background: #d1d5db; }
 .estado--anulado { color: #4b5563; background: #e5e7eb; }
 .estado--rechazado { color: #b91c1c; background: #fee2e2; }
+.estado--activo { color: #15803d; background: #dcfce7; }
+.estado--inactivo { color: #4b5563; background: #e5e7eb; }
+.estado--pendiente { color: #a16207; background: #fef3c7; }
+.estado--margen { color: #15803d; background: #dcfce7; }
 
 /* ===== 10. Pantallas chicas (RNF-01) ===== */
 @media (max-width: 768px) {
