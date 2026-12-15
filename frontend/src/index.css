@@ -403,6 +403,11 @@ tbody tr:hover {
   text-align: right;
 }
 
+/* Columnas numéricas, alineadas a la derecha */
+.columna-numero {
+  text-align: right;
+}
+
 .pie-tabla {
   display: flex;
   flex-wrap: wrap;
@@ -556,6 +561,47 @@ tbody tr:hover {
   color: var(--color-texto-secundario);
   background: var(--color-relleno);
   border-radius: 50%;
+}
+
+/* Tarjetas de resumen con un número destacado */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.resumen__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.resumen__etiqueta {
+  font-size: 0.8rem;
+  color: var(--color-texto-tenue);
+}
+
+.resumen__valor {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.resumen__valor--peligro {
+  color: var(--color-peligro);
+}
+
+.resumen__valor--aviso {
+  color: var(--color-aviso);
+}
+
+.resumen__nota {
+  font-size: 0.75rem;
+  color: var(--color-texto-tenue);
 }
 
 /* ===== 8. Formularios de pedido (alta y reemplazo) ===== */
