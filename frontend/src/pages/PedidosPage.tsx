@@ -6,6 +6,8 @@ import { ESTADOS_PEDIDO, NOMBRE_ESTADO } from '../utils/estadosPedido';
 import { useUsuarioActual } from '../hooks/useUsuarioActual';
 import { useActualizacionPeriodica } from '../hooks/useActualizacionPeriodica';
 import NuevoPedidoForm from '../components/NuevoPedidoForm';
+import Paginacion from '../components/Paginacion';
+import { normalizar } from '../utils/texto';
 
 const POR_PAGINA = 10;
 
@@ -23,18 +25,6 @@ function iniciales(nombre: string) {
   if (palabras.length === 0) return '?';
   const ultima = palabras.length > 1 ? palabras[palabras.length - 1][0] : '';
   return (palabras[0][0] + ultima).toUpperCase();
-}
-
-// Para buscar sin distinguir mayúsculas ni tildes.
-function normalizar(texto: string) {
-  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
-// Hasta 5 números de página alrededor de la actual.
-function rangoPaginas(actual: number, total: number) {
-  const fin = Math.min(total, Math.max(actual + 2, 5));
-  const inicio = Math.max(1, fin - 4);
-  return Array.from({ length: fin - inicio + 1 }, (_, i) => inicio + i);
 }
 
 export default function PedidosPage() {
@@ -211,34 +201,7 @@ export default function PedidosPage() {
                   Mostrando {desde + 1}–{desde + visibles.length} de {filtrados.length}{' '}
                   {filtrados.length === 1 ? 'pedido' : 'pedidos'}
                 </span>
-                {totalPaginas > 1 && (
-                  <nav className="paginacion" aria-label="Paginación">
-                    <button
-                      type="button"
-                      onClick={() => setPagina(paginaActual - 1)}
-                      disabled={paginaActual === 1}
-                    >
-                      ‹ Anterior
-                    </button>
-                    {rangoPaginas(paginaActual, totalPaginas).map((n) => (
-                      <button
-                        type="button"
-                        key={n}
-                        onClick={() => setPagina(n)}
-                        aria-current={n === paginaActual ? 'page' : undefined}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => setPagina(paginaActual + 1)}
-                      disabled={paginaActual === totalPaginas}
-                    >
-                      Siguiente ›
-                    </button>
-                  </nav>
-                )}
+                <Paginacion pagina={paginaActual} totalPaginas={totalPaginas} onCambiar={setPagina} />
               </div>
             </>
           )}
