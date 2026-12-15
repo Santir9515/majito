@@ -21,9 +21,10 @@ Sistema de uso interno (vendedores, administración y depósito), sin portal par
 - Carga de pedidos por vendedores y administración (originados por vendedor viajante o consulta directa del cliente).
 - Gestión de tickets con historial de cambios. Flujo principal de estados: creado → en revisión → en preparación → listo para facturar → facturado → entregado → cerrado. Además, un ticket puede terminar en **rechazado** (el pedido no se puede cumplir) o en **anulado** (hasta facturado inclusive, o un rechazado sin reemplazos; solo por Administración).
 - Consulta de stock, precios y cantidades al acordar el pedido.
-- Acciones de depósito sobre cada pedido para registrar su preparación y su entrega.
-- Gestión de usuarios por tres roles: **Vendedor**, **Administración** y **Depósito**. Administración puede hacer lo de los otros roles, salvo confirmar que un pedido está listo para facturar, que es exclusivo de Depósito. Es la única que anula tickets y gestiona stock, usuarios y precios de catálogo.
-- Migración del control de stock desde Tango Gestión hacia la base de datos propia, pasando a ser esta última la fuente de verdad a partir de la migración. Desde entonces, el módulo de stock de Tango deja de utilizarse.
+- Panel de depósito para actualizar el estado de los pedidos en preparación.
+- Gestión de usuarios por tres roles: **Vendedor**, **Administración** y **Depósito**. Administración puede hacer todo lo de los otros roles y es la única que anula tickets y gestiona stock, usuarios y precios de catálogo.
+- Migración del control de stock desde Tango Gestión hacia la base de datos propia, mediante la importación de la planilla de stock exportada de Tango. La base propia pasa a ser la fuente de verdad a partir de la migración y, desde entonces, el módulo de stock de Tango deja de utilizarse.
+- Productos en metros cuadrados (con hasta 2 decimales) y en piezas, según la unidad que tienen en Tango.
 
 ## 4. Modalidad de implementación
 
@@ -73,23 +74,41 @@ Toda la documentación del proyecto está en la carpeta `docs/`.
 | [Diagramas](docs/Majito_Diagramas.md) | Estados, DER, actividades, secuencia, componentes, arquitectura, despliegue y casos de uso |
 | [Matriz de trazabilidad](docs/Majito_Matriz_de_Trazabilidad.md) | Requerimiento, caso de uso, backend y estado de implementación |
 | [API del backend](docs/Majito_API.md) | Rutas, datos de entrada y convenciones (versión provisional) |
-| [Listado de módulos](docs/Majito_Listado_de_Modulos_2da_entrega.md) | Módulos del sistema y su alcance |
+| [Listado de módulos](docs/Majito_Listado_de_Modulos_2da_entrega.md) | Módulos del sistema de la 2.ª entrega |
 
 ## Estado de implementación
 
 El detalle requerimiento por requerimiento está en la [Matriz de Trazabilidad](docs/Majito_Matriz_de_Trazabilidad.md). Resumen:
 
-- **Backend (NestJS + MongoDB): implementado.** Tickets con su ciclo de estados, productos con stock y precio de costo, movimientos de stock (append-only), usuarios con roles e inicio de sesión.
-- **Frontend (React + TypeScript): implementado en lo principal.** Login contra la API; listado de pedidos con filtro por estado, del más nuevo al más viejo y con actualización automática; alta de pedidos (Vendedor y Administración); detalle con historial; cambios de estado según el rol (avanzar, rechazar, anular); pedidos de reemplazo desde un rechazado; Catálogo e Inventario con precio de costo para Administración; panel de Usuarios (alta, inactivación y reactivación). Adaptado a celular.
-- **Pendiente:** la edición de tickets (RF-16) y los comentarios (RF-17) no están implementados. El alta de productos, la modificación de precios y los ajustes y movimientos de stock están disponibles solo por API. Vendedor y Depósito todavía no ven el stock en la interfaz, y el historial no muestra el nombre del usuario.
+- **Backend (NestJS + MongoDB): implementado.** Tickets con su ciclo de estados, productos con unidad (m² o piezas), stock y precios, importación del catálogo desde Tango, movimientos de stock de solo alta con comprobante en los ingresos, usuarios con roles e inicio de sesión.
+- **Frontend (React + TypeScript): implementado.** Cada rol ve solo sus secciones:
+  - **Pedidos:** listado con búsqueda, filtros por estado y paginación; alta de pedidos con el stock de cada producto y aviso si la cantidad lo supera; detalle con historial; cambios de estado según el rol (avanzar, rechazar, anular) y pedidos de reemplazo desde un rechazado.
+  - **Catálogo:** productos con precio de lista y, para Administración, costo, margen y edición de precios.
+  - **Inventario** (Administración): stock y situación de cada producto, valor al costo, ingresos y bajas de stock, y activación o inactivación de productos.
+  - **Movimientos** (Administración): historial completo de movimientos de stock, filtrable por producto, tipo y fechas.
+  - **Importación** (Administración): carga de la planilla de Tango con simulación previa e informe fila por fila.
+  - **Usuarios** (Administración): alta, inactivación y reactivación.
+- **Pendiente:** la edición de tickets (RF-16) y los comentarios de avance (RF-17).
 
 ### Limitaciones conocidas
 
 - El inicio de sesión valida email y contraseña, pero **no emite token (JWT)**: el backend identifica al usuario por `usuarioId` y valida su rol en cada operación. La autenticación con tokens y guards queda como trabajo futuro.
 - Los endpoints de alta y edición de usuarios no están protegidos.
 - El precio de costo solo se devuelve a usuarios de Administración, pero esa protección depende del `usuarioId` enviado por el cliente hasta que se incorpore JWT.
-- Los tests unitarios del backend no se ejecutan por un problema de configuración entre TypeScript y Jest (error TS5011). El sistema se verificó con pruebas manuales y una guía de pruebas por rol.
-- El listado de pedidos no está paginado. Con 5 usuarios simultáneos responde en menos de 2 segundos (RNF-10, medido el 10/12/2026), pero el tiempo crece con la cantidad de pedidos.
+- El historial del pedido muestra la fecha, el estado y el motivo de cada cambio, pero todavía no el nombre de quien lo hizo.
+- El umbral de stock bajo del Inventario es general por unidad (10 m² y 20 piezas), no un stock mínimo propio de cada producto.
+- El listado de pedidos se pagina en el frontend; el backend devuelve todos los pedidos.
+
+## Migración desde Tango
+
+El stock inicial se carga desde la sección **Importación**, con la planilla de stock exportada de Tango Gestión en Excel (.xls o .xlsx).
+
+1. La planilla debe tener las columnas `COD_ART`, `DES_ART`, `UNIDAD` (`M2` o `PZ`) y `EN_STOCK`, de un único depósito. `PRECIO` y `COSTO` son opcionales.
+2. Al elegir el archivo, Majito lo lee y muestra cuántos productos encontró.
+3. **Simular** informa, fila por fila, qué productos se crean, cuáles se actualizan y cuáles tienen errores, sin guardar nada.
+4. **Importar** guarda los productos y registra el stock de cada uno como carga inicial.
+
+Las filas con error (por ejemplo, stock con decimales en un producto en piezas) no se importan: se corrigen en la planilla y se vuelve a importar. La importación se puede repetir sin duplicar stock: usa el código como clave, actualiza nombre, unidad y precios, y carga el stock inicial una sola vez por producto. Después de la migración, el stock solo cambia por facturaciones, anulaciones y ajustes manuales en el Inventario.
 
 ## Despliegue
 
@@ -98,8 +117,6 @@ El detalle requerimiento por requerimiento está en la [Matriz de Trazabilidad](
 | Base de datos | MongoDB Atlas | — |
 | Backend (API) | Render (plan gratuito) | https://majito.onrender.com |
 | Frontend | Vercel | https://majito-theta.vercel.app |
-
-Cada merge a `main` se despliega automáticamente en Render y en Vercel.
 
 **Variables de entorno**
 
@@ -139,4 +156,4 @@ cd frontend
 npm install
 npm run dev
 ```
-La aplicación queda disponible en `http://localhost:5173`. En desarrollo, Vite redirige las llamadas a `/api` al backend local, que tiene que estar corriendo.
+ 
