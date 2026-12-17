@@ -14,7 +14,7 @@ export default function LoginPage() {
   // Si ya hay sesión, no tiene sentido mostrar el login.
   // Al iniciar sesión con éxito, este mismo chequeo redirige a Pedidos.
   if (usuario) {
-    return <Navigate to="/pedidos" replace />;
+    return <Navigate to="/" replace />;
   }
 
   async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
