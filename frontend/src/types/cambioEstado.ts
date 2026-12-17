@@ -2,7 +2,7 @@ import type { EstadoPedido } from './estadoPedido';
 
 export interface CambioEstado {
   estado: EstadoPedido;
-  usuario: string; // id del usuario
+  usuario: string | { _id: string; nombre: string } | null;
   fecha: string;
   motivo?: string;
 }

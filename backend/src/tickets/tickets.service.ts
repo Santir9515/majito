@@ -123,7 +123,10 @@ export class TicketsService {
   }
 
   async findOne(id: string) {
-    const ticket = await this.ticketModel.findById(id).exec();
+    const ticket = await this.ticketModel
+      .findById(id)
+      .populate({ path: 'historial.usuario', select: 'nombre', model: User.name })
+      .exec();
     if (!ticket) {
       throw new NotFoundException(`Ticket ${id} no encontrado`);
     }

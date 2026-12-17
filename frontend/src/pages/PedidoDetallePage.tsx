@@ -20,6 +20,12 @@ function fecha(valor: string) {
   return formatoFecha.format(new Date(valor));
 }
 
+// El detalle trae el historial con el nombre de cada usuario; las respuestas de las
+// acciones (avanzar, rechazar, anular) traen solo el id, y en ese caso no hay nombre.
+function nombreDeUsuario(usuario: string | { _id: string; nombre: string } | null): string {
+  return usuario && typeof usuario === 'object' ? usuario.nombre : '';
+}
+
 export default function PedidoDetallePage() {
   const { id } = useParams<{ id: string }>();
   const [pedido, setPedido] = useState<Pedido | null>(null);
@@ -168,6 +174,7 @@ export default function PedidoDetallePage() {
                 <tr>
                   <th>Fecha</th>
                   <th>Estado</th>
+                  <th>Responsable</th>
                   <th>Motivo</th>
                 </tr>
               </thead>
@@ -180,6 +187,7 @@ export default function PedidoDetallePage() {
                         {NOMBRE_ESTADO[c.estado]}
                       </span>
                     </td>
+                    <td>{nombreDeUsuario(c.usuario) || '—'}</td>
                     <td>{c.motivo ?? '—'}</td>
                   </tr>
                 ))}
