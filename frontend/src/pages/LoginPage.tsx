@@ -14,7 +14,7 @@ export default function LoginPage() {
   // Si ya hay sesión, no tiene sentido mostrar el login.
   // Al iniciar sesión con éxito, este mismo chequeo redirige a Pedidos.
   if (usuario) {
-    return <Navigate to="/pedidos" replace />;
+    return <Navigate to="/" replace />;
   }
 
   async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
@@ -34,7 +34,7 @@ export default function LoginPage() {
     <main className="login">
       <div className="login__tarjeta">
         <h1 className="login__marca">Majito</h1>
-        <p className="login__subtitulo">Gestión de pedidos · Cerámica Maja</p>
+        <p className="login__subtitulo">Gestión de pedidos</p>
 
         <form className="login__formulario" onSubmit={manejarEnvio}>
           <div className="login__campo">

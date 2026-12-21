@@ -32,6 +32,7 @@ provisional: la API cambiará cuando se incorpore el login con JWT (ver sección
 | `PATCH /tickets/:id/anular` | Anula el ticket (CU-13) | Body: `usuarioId`, `motivo` (obligatorio) |
 | `PATCH /tickets/:id/rechazar` | Rechaza el ticket (CU-11) | Body: `usuarioId`, `motivo` (obligatorio) |
 | `POST /tickets/:id/reemplazo` | Crea un ticket de reemplazo de uno rechazado (CU-12) | Body: `creadoPor`, `items` (mínimo 1), `notas` (opcional) |
+
  
 Notas:
  
@@ -48,6 +49,7 @@ Notas:
 - `reemplazo` lo pueden usar Vendedor y Administración, solo sobre un ticket `rechazado`. El cliente se toma del ticket original.
 - Estados posibles: `creado`, `en_revision`, `en_preparacion`, `listo_para_facturar`, `facturado`,
   `entregado`, `cerrado`, `anulado`, `rechazado`.
+- `GET /tickets/:id` devuelve el historial con el nombre de quien hizo cada cambio: `usuario` viene como `{ _id, nombre }`. Las respuestas de avanzar, rechazar y anular traen solo el id.
  
 Forma de un ticket en las respuestas:
  
