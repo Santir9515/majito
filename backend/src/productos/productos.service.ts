@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -51,7 +52,7 @@ export class ProductosService {
     return !!usuario && usuario.activo && usuario.rol === Role.ADMINISTRACION;
   }
 
-    // Valida y normaliza una fila de la planilla. Devuelve los datos limpios o el motivo del error.
+  // Valida y normaliza una fila de la planilla. Devuelve los datos limpios o el motivo del error.
   private normalizarFila(cruda: FilaImportacion):
     | {
         datos: {
@@ -210,10 +211,19 @@ export class ProductosService {
     };
   }
 
+  // Alta individual de un producto (RF-18). Nace con stock 0: el stock entra
+  // después con un ingreso de mercadería y su comprobante.
   async create(dto: CreateProductoDto) {
     const { usuarioId, ...datos } = dto;
     await this.exigirAdministracion(usuarioId);
-    return new this.productoModel(datos).save();
+
+    // El código de Tango es la clave del producto: no puede repetirse.
+    const codigo = datos.codigo.trim();
+    if (await this.productoModel.exists({ codigo })) {
+      throw new ConflictException(`Ya existe un producto con el código ${codigo}`);
+    }
+
+    return new this.productoModel({ ...datos, codigo, nombre: datos.nombre.trim() }).save();
   }
 
   async findAll(usuarioId?: string) {

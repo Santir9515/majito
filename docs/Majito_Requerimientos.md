@@ -22,6 +22,7 @@ Revisiones posteriores, todas sin renumerar:
 - 10/12/2026: se precisaron los roles de RF-05, RF-06 y RF-08 (el paso a "listo_para_facturar" es exclusivo de Depósito) y RF-04 pasó a incluir el alta de usuarios.
 - 15/12/2026: a partir de la exportación real de stock de Tango, se agregó RF-20 (unidades de medida: metros cuadrados y piezas) y se ampliaron RF-11 (aviso cuando un pedido supera el stock), RF-12 (importación masiva desde planilla, con simulación), RF-13 (ajustes manuales), RF-14 (comprobante obligatorio en los ingresos e historial consultable) y RF-18 (activación e inactivación de productos).
 - 15/12/2026: se agregó RF-21 (panel de resumen para Administración).
+- 22/12/2026: RF-18 incluye el alta individual de productos.
  
 ## 1. Requerimientos funcionales
  
@@ -50,7 +51,7 @@ Revisiones posteriores, todas sin renumerar:
 - **RF-17:** El sistema debe permitir a depósito y a administración agregar comentarios de avance a un ticket en curso, sin modificar su estado. Cada comentario debe quedar asociado al ticket con su autor y su fecha.
  
 ### Catálogo
-- **RF-18:** El sistema debe permitir a administración cargar y modificar el precio de venta y el precio de costo (opcional) de un producto, y a ningún otro rol. También debe permitirle activar o inactivar un producto: un producto inactivo no puede incluirse en pedidos nuevos, pero conserva su stock y su historial. El precio final de cada operación (con descuentos o promociones) lo define la facturación, fuera de Majito.
+- **RF-18:** El sistema debe permitir a administración cargar y modificar el precio de venta y el precio de costo (opcional) de un producto, y a ningún otro rol. También debe permitirle dar de alta productos con su código de Tango, que no puede repetirse; un producto nuevo nace con stock 0. También debe permitirle activar o inactivar un producto: un producto inactivo no puede incluirse en pedidos nuevos, pero conserva su stock y su historial. El precio final de cada operación (con descuentos o promociones) lo define la facturación, fuera de Majito.
 - **RF-19:** El sistema debe ofrecer a administración dos paneles de consulta de productos: uno de inventario, con el stock y el precio de costo de cada producto, y uno de catálogo, con el precio de venta junto al precio de costo, para que conozca el piso de precio al facturar u ofrecer un descuento. Si un producto no tiene precio cargado, el panel debe indicarlo.
  
 ### Stock

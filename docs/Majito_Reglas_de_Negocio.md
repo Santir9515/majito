@@ -117,6 +117,7 @@ El sistema debe distinguir automáticamente cuál de las acciones ofrecer, segú
 | Activar o inactivar productos | — | — | ✔ |
 | Alta, inactivación y reactivación de usuarios | — | — | ✔ |
 | Cargar o editar precios | — | — | ✔ |
+| Dar de alta, activar o inactivar productos | — | — | ✔ |.
  
 Notas:
 - Administración puede realizar las acciones de los otros roles, ya que opera el día a día como cualquier rol, con una excepción: el paso de En preparación a Listo para facturar es exclusivo de Depósito, porque confirma que el pedido está físicamente armado. La anulación es exclusiva de Administración.

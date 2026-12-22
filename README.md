@@ -84,7 +84,7 @@ El detalle requerimiento por requerimiento está en la [Matriz de Trazabilidad](
 - **Backend (NestJS + MongoDB): implementado.** Tickets con su ciclo de estados, productos con unidad (m² o piezas), stock y precios, importación del catálogo desde Tango, movimientos de stock de solo alta con comprobante en los ingresos, usuarios con roles e inicio de sesión.
 - **Frontend (React + TypeScript): implementado.** Cada rol ve solo sus secciones:
   - **Pedidos:** listado con búsqueda, filtros por estado y paginación; alta de pedidos con el stock de cada producto y aviso si la cantidad lo supera; detalle con historial; cambios de estado según el rol (avanzar, rechazar, anular) y pedidos de reemplazo desde un rechazado.
-  - **Catálogo:** productos con precio de lista y, para Administración, costo, margen y edición de precios.
+  - **Catálogo:** productos con precio de lista y, para Administración, costo, margen, edición de precios y alta de productos nuevos.
   - **Inventario** (Administración): stock y situación de cada producto, valor al costo, ingresos y bajas de stock, y activación o inactivación de productos.
   - **Movimientos** (Administración): historial completo de movimientos de stock, filtrable por producto, tipo y fechas.
   - **Importación** (Administración): carga de la planilla de Tango con simulación previa e informe fila por fila.
