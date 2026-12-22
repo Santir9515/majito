@@ -1,5 +1,6 @@
-import type { Producto } from '../types';
+import type { Producto, Unidad } from '../types';
 import { pedirJSON } from './api';
+
 
 // Conectado al backend: GET /productos y GET /productos/:id
 // (en desarrollo, a través del proxy /api de Vite).
@@ -82,5 +83,22 @@ export function importarProductos(
   return pedirJSON<ResultadoImportacion>('/productos/importar', {
     method: 'POST',
     body: JSON.stringify({ usuarioId, simular, filas }),
+  });
+}
+
+export interface NuevoProducto {
+  codigo: string;
+  nombre: string;
+  unidad: Unidad;
+  precio?: number;
+  precioCosto?: number;
+}
+
+// POST /productos: alta individual (solo Administración). El producto nace con stock 0;
+// el stock se carga después con un ingreso con comprobante.
+export function crearProducto(usuarioId: string, datos: NuevoProducto): Promise<Producto> {
+  return pedirJSON<Producto>('/productos', {
+    method: 'POST',
+    body: JSON.stringify({ usuarioId, ...datos }),
   });
 }
