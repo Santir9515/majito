@@ -34,7 +34,7 @@ Este listado de módulos, junto con el esquema de base de datos, corresponde a l
 - Modificación del precio de venta y del precio de costo, con el margen resultante: disponible solo para Administración
 - Activación e inactivación de productos (solo Administración): un producto inactivo no se puede pedir, pero conserva su stock y su historial
 - Importación del catálogo desde la planilla de stock de Tango: crea los productos nuevos y actualiza nombre, unidad y precios de los existentes, usando el código como clave. Simula antes de guardar e informa el resultado fila por fila
-- Alta individual de producto: expuesta solo a nivel de backend; la carga de productos se hace con la importación
+- Alta individual de producto (solo Administración): código de Tango único, nombre, unidad y precios opcionales; el producto nace con stock 0 y el stock entra con un ingreso con comprobante
 ### 3.3 Módulo de Inventario
  
 - Consulta de stock disponible por producto, con su situación (sin stock, bajo o normal) y su valor al costo

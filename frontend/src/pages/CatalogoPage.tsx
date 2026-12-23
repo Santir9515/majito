@@ -7,6 +7,7 @@ import { puedeVerPrecios } from '../utils/permisos';
 import { NOMBRE_UNIDAD } from '../utils/unidades';
 import { entradaImporteValida, normalizar } from '../utils/texto';
 import Paginacion from '../components/Paginacion';
+import NuevoProductoForm from '../components/NuevoProductoForm';
 
 
 const POR_PAGINA = 10;
@@ -49,6 +50,20 @@ export default function CatalogoPage() {
   const [costo, setCosto] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [errorEdicion, setErrorEdicion] = useState<string | null>(null);
+    // Alta de productos (solo Administración)
+  const [mostrarForm, setMostrarForm] = useState(false);
+  const [creado, setCreado] = useState<Producto | null>(null);
+
+  function alCrear(producto: Producto) {
+    setProductos((actuales) => [...actuales, producto]);
+    setMostrarForm(false);
+    setCreado(producto);
+    // Muestra el producto recién creado en la tabla.
+    setBusqueda(producto.codigo);
+    setFiltroEstado('');
+    setSoloSinPrecio(false);
+    setPagina(1);
+  }
 
   useEffect(() => {
     let activo = true;
@@ -132,17 +147,42 @@ export default function CatalogoPage() {
 
   return (
     <div>
-      <div className="encabezado-pagina">
+           <div className="encabezado-pagina">
         <div>
           <h2>Catálogo</h2>
           <p className="encabezado-pagina__subtitulo">Productos, unidades y lista de precios</p>
         </div>
         {esAdministracion && (
-          <Link to="/importacion" className="boton-enlace">
-            Importar planilla
-          </Link>
+          <div className="acciones-fila">
+            <Link to="/importacion" className="boton-enlace">
+              Importar planilla
+            </Link>
+            {!mostrarForm && (
+              <button
+                type="button"
+                className="boton--primario"
+                onClick={() => {
+                  setMostrarForm(true);
+                  setCreado(null);
+                }}
+              >
+                + Nuevo producto
+              </button>
+            )}
+          </div>
         )}
       </div>
+
+      {mostrarForm && (
+        <NuevoProductoForm onCreado={alCrear} onCancelar={() => setMostrarForm(false)} />
+      )}
+
+      {creado && (
+        <div className="banner banner--exito">
+          Producto <strong>{creado.codigo}</strong> creado con stock 0.{' '}
+          <Link to="/inventario">Cargá su stock desde el Inventario</Link> con un ingreso y su comprobante.
+        </div>
+      )}
 
       <div className="tarjeta-tabla">
         <div className="barra-filtros tarjeta-tabla__barra">

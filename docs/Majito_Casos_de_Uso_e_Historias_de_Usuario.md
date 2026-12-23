@@ -157,6 +157,7 @@ Este documento se basa en las *Reglas de Negocio* vigentes (estados, roles, matr
 - **Actor:** Administración.
 - **Flujo principal:** Administración carga o edita el precio de venta y el precio de costo de un producto desde el catálogo → el sistema los guarda y recalcula el margen.
 - **Variante:** Administración inactiva un producto (deja de poder pedirse, pero conserva su stock y su historial) o lo vuelve a activar, desde el inventario.
+- **Variante:** Administración da de alta un producto nuevo con código, nombre, unidad y precios opcionales; nace con stock 0, y el stock se carga con un ingreso con comprobante (CU-16). Si el código ya existe, el sistema no lo crea.
 - **Regla:** solo Administración puede modificar precios y el estado de los productos. El precio final de cada operación, con descuentos o promociones, lo define la facturación, fuera de Majito.
 - **Alternativo:** un precio no numérico o negativo → el sistema no lo guarda.
  

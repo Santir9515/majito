@@ -86,6 +86,8 @@ curl -X PATCH http://localhost:3000/tickets/<id>/avanzar \
 | `PATCH /productos/:id` | Modifica un producto, incluidos los precios y el estado (RF-18) | Body: `usuarioId` (debe ser Administración) y cualquiera de los campos del alta, o `activo` para activarlo o inactivarlo |
  
 Campos de un producto: `_id`, `codigo`, `nombre`, `categoria`, `unidad` (`M2` o `PZ`), `precio` (precio de venta), `precioCosto` (solo para Administración), `stockActual`, `activo`.
+
+- `POST /productos` rechaza un código que ya existe con `409` (`Ya existe un producto con el código …`).
  
 Importación (`POST /productos/importar`):
  
