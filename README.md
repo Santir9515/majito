@@ -160,4 +160,4 @@ npm run dev
  
 ## Video de presentación
 
-https://youtu.be/0mli_dPPY6s
+https://www.youtube.com/watch?v=QVWobq8GUpE
